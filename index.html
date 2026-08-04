@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instant Quote | Rocky Mountain Car Audio</title>
+<meta name="description" content="Tell us your vehicle and get an instant estimate on head units, remote start and dashcam installation from Rocky Mountain Car Audio in Vail, CO.">
+
+<!-- ==========================================================================
+     ROCKY MOUNTAIN CAR AUDIO — AUTO QUOTING SYSTEM
+     --------------------------------------------------------------------------
+     This file contains NO vehicle data and NO product data. Everything is read
+     live from two Google Sheets at runtime. Edit a sheet, reload the page, the
+     page changes. Nothing to redeploy.
+
+     Sheet 1  DINP1        -> vehicle fitment (make/model/year/trim -> DIN code)
+     Sheet 2  PROD_DATABASE-> product catalog
+
+     Both sheets must stay shared as "Anyone with the link -> Viewer".
+
+     NEVER LEAVES THE SERVER: the page only ever requests columns
+     A,B,C,D,E,G,P,Q,R,S,T,U from the Products tab. "Our Cost" (col F) and the
+     Add-On ID columns (K-O) are never fetched, so they cannot appear in the
+     browser even in devtools. The Wiring category is filtered out server-side.
+     ========================================================================== -->
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@400;500;600;700;800&display=swap');
+
+#rmca-quote *,#rmca-quote *::before,#rmca-quote *::after{box-sizing:border-box}
+#rmca-quote{
+  --navy:#05184b;--navy2:#091741;--blue:#062d97;--blue-d:#041d6b;
+  --red:#fd253c;--pill:#fbe3dd;
+  --page:#fff;--alt:#f7f8fb;--card:#fff;
+  --line:#e4e7ec;--line2:#d0d5dd;
+  --text:#101828;--body:#475467;--muted:#667085;
+  --ok:#12b76a;--warn:#b54708;--warnbg:#fffaeb;--warnln:#fec84b;
+  --rp:30px;--rc:15px;
+  font-family:'Bai Jamjuree',Inter,system-ui,-apple-system,Segoe UI,sans-serif;
+  background:var(--page);color:var(--text);
+  -webkit-font-smoothing:antialiased;
+  margin:0;padding:0;line-height:1.55;font-size:17px;
+}
+/* Standalone-page only. DELETE THIS LINE if pasting into a GoHighLevel element. */
+body{margin:0;background:#fff}
+#rmca-quote .wrap{max-width:1140px;margin:0 auto;padding:0 24px}
+
+/* ---------- hero ---------- */
+#rmca-quote .hero{padding:64px 0 44px;text-align:center;background:var(--page)}
+#rmca-quote .eyebrow{
+  display:inline-block;font-size:14px;font-weight:500;letter-spacing:1px;
+  text-transform:uppercase;color:var(--red);
+  background:var(--pill);padding:7px 18px;border-radius:var(--rp);margin-bottom:20px;
+}
+#rmca-quote h1{
+  font-size:clamp(32px,5vw,45px);line-height:1.25;font-weight:800;
+  color:var(--navy);margin:0 0 16px;
+}
+#rmca-quote h1 span{color:var(--red)}
+#rmca-quote .sub{color:var(--body);max-width:620px;margin:0 auto;font-size:17px;line-height:1.5}
+
+/* ---------- stepper ---------- */
+#rmca-quote .stepper{display:flex;gap:12px;justify-content:center;align-items:center;margin:32px 0 0;flex-wrap:wrap}
+#rmca-quote .stepper i{font-style:normal;font-size:14px;font-weight:500;color:var(--muted);display:flex;align-items:center;gap:9px}
+#rmca-quote .stepper i b{
+  width:24px;height:24px;border-radius:50%;display:grid;place-items:center;
+  background:var(--alt);color:var(--muted);font-size:12px;font-weight:600;border:1px solid var(--line2);
+}
+#rmca-quote .stepper i.on{color:var(--navy);font-weight:600}
+#rmca-quote .stepper i.on b{background:var(--blue);color:#fff;border-color:var(--blue)}
+#rmca-quote .stepper i.done b{background:var(--red);color:#fff;border-color:var(--red)}
+#rmca-quote .stepper em{color:var(--line2);font-style:normal}
+
+/* ---------- panels ---------- */
+#rmca-quote .panel{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--rc);
+  padding:32px;margin:28px 0;box-shadow:0 1px 3px rgba(16,24,40,.05);
+}
+#rmca-quote .panel h2{font-size:26px;font-weight:800;color:var(--navy);margin:0 0 6px}
+#rmca-quote .panel .hint{color:var(--body);font-size:16px;margin:0 0 26px}
+
+/* ---------- form ---------- */
+#rmca-quote .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+#rmca-quote .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+@media(max-width:880px){#rmca-quote .grid4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:540px){#rmca-quote .grid4,#rmca-quote .grid2{grid-template-columns:1fr}}
+
+#rmca-quote label{display:block;font-size:14px;font-weight:600;color:var(--navy);margin:0 0 8px}
+#rmca-quote select,#rmca-quote input,#rmca-quote textarea{
+  width:100%;padding:12px 15px;font:inherit;font-size:16px;color:var(--text);
+  background:#fff;border:1px solid var(--line2);border-radius:10px;
+  appearance:none;transition:border-color .15s,box-shadow .15s;
+}
+#rmca-quote select{
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1 1l5 5 5-5' stroke='%23667085' stroke-width='1.8' fill='none' stroke-linecap='round'/></svg>");
+  background-repeat:no-repeat;background-position:right 15px center;padding-right:40px;
+}
+#rmca-quote select:focus,#rmca-quote input:focus,#rmca-quote textarea:focus{
+  outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(6,45,151,.12)
+}
+#rmca-quote select:disabled{background:var(--alt);color:var(--muted);cursor:not-allowed}
+#rmca-quote textarea{resize:vertical;min-height:96px}
+#rmca-quote input::placeholder,#rmca-quote textarea::placeholder{color:#98a2b3}
+#rmca-quote .field.err select,#rmca-quote .field.err input{border-color:var(--red)}
+#rmca-quote .errmsg{display:none;color:var(--red);font-size:14px;margin-top:6px}
+#rmca-quote .field.err .errmsg{display:block}
+
+/* ---------- buttons ---------- */
+#rmca-quote .btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  padding:13px 30px;border-radius:var(--rp);border:0;cursor:pointer;
+  font:inherit;font-size:16px;font-weight:600;text-decoration:none;
+  transition:background .15s,transform .12s,box-shadow .15s;
+}
+#rmca-quote .btn:active{transform:translateY(1px)}
+#rmca-quote .btn-primary{background:var(--blue);color:#fff}
+#rmca-quote .btn-primary:hover{background:var(--blue-d)}
+#rmca-quote .btn-primary:disabled{background:#eaecf0;color:#98a2b3;cursor:not-allowed}
+#rmca-quote .btn-red{background:var(--red);color:#fff}
+#rmca-quote .btn-red:hover{background:#e01331}
+#rmca-quote .btn-ghost{background:#fff;color:var(--navy);border:1px solid var(--line2)}
+#rmca-quote .btn-ghost:hover{background:var(--alt);border-color:var(--muted)}
+#rmca-quote .btn-block{width:100%}
+
+/* ---------- vehicle bar ---------- */
+#rmca-quote .veh{
+  display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;
+  background:var(--pill);border-radius:var(--rc);padding:20px 26px;margin:28px 0;
+}
+#rmca-quote .veh .vname{font-size:22px;font-weight:800;color:var(--navy)}
+#rmca-quote .veh .vmeta{font-size:15px;color:var(--body);margin-top:2px}
+#rmca-quote .veh .vmeta b{color:var(--navy);font-weight:600}
+
+/* ---------- notice ---------- */
+#rmca-quote .notice{border:1px solid var(--warnln);background:var(--warnbg);border-radius:var(--rc);padding:22px 24px}
+#rmca-quote .notice.bad{border-color:#fda29b;background:#fef3f2}
+#rmca-quote .notice h4{margin:0 0 7px;font-size:18px;font-weight:700;color:var(--warn)}
+#rmca-quote .notice.bad h4{color:#b42318}
+#rmca-quote .notice p{margin:0;color:var(--body);font-size:16px}
+#rmca-quote .notice a{color:var(--blue);font-weight:700;text-decoration:none}
+#rmca-quote .notice a:hover{text-decoration:underline}
+
+/* ---------- sections ---------- */
+#rmca-quote .sec{margin:36px 0}
+#rmca-quote .sec-head{display:flex;align-items:center;gap:14px;padding:0 0 14px;border-bottom:1px solid var(--line);margin-bottom:20px;flex-wrap:wrap}
+#rmca-quote .sec-head h3{margin:0;font-size:28px;font-weight:800;color:var(--navy)}
+#rmca-quote .sec-head .cnt{font-size:15px;color:var(--muted)}
+#rmca-quote .sec-head .tag{
+  font-size:12px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;
+  color:var(--red);background:var(--pill);border-radius:var(--rp);padding:5px 14px;margin-left:auto;
+}
+
+/* ---------- brand accordion ---------- */
+#rmca-quote .brand{border:1px solid var(--line);border-radius:var(--rc);margin:0 0 12px;overflow:hidden;background:#fff}
+#rmca-quote .brand > summary{
+  list-style:none;cursor:pointer;padding:18px 22px;
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  font-size:18px;font-weight:700;color:var(--navy);transition:background .15s;
+}
+#rmca-quote .brand > summary::-webkit-details-marker{display:none}
+#rmca-quote .brand > summary:hover{background:var(--alt)}
+#rmca-quote .brand > summary .right{display:flex;align-items:center;gap:16px;color:var(--muted);font-size:15px;font-weight:500}
+#rmca-quote .brand > summary .chev{
+  width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);
+  transform:rotate(45deg);transition:transform .2s;margin-top:-4px
+}
+#rmca-quote .brand[open] > summary .chev{transform:rotate(-135deg);margin-top:2px}
+#rmca-quote .brand[open] > summary{border-bottom:1px solid var(--line);background:var(--alt)}
+#rmca-quote .brand .cards{padding:18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px;background:#fff}
+#rmca-quote .brand .picked-dot{width:8px;height:8px;border-radius:50%;background:var(--red);display:none}
+#rmca-quote .brand.has-pick .picked-dot{display:block}
+
+/* ---------- product card ---------- */
+#rmca-quote .card{
+  position:relative;background:#fff;border:1px solid var(--line2);border-radius:var(--rc);
+  padding:20px;cursor:pointer;display:flex;flex-direction:column;gap:10px;
+  transition:border-color .15s,box-shadow .15s,transform .12s;
+}
+#rmca-quote .card:hover{border-color:var(--blue);box-shadow:0 6px 18px -8px rgba(6,45,151,.35);transform:translateY(-2px)}
+#rmca-quote .card.sel{border-color:var(--red);border-width:2px;padding:19px;background:#fff5f6}
+#rmca-quote .card .tick{
+  position:absolute;top:16px;right:16px;width:24px;height:24px;border-radius:50%;
+  border:1.5px solid var(--line2);background:#fff;display:grid;place-items:center;transition:all .15s;
+}
+#rmca-quote .card.sel .tick{background:var(--red);border-color:var(--red)}
+#rmca-quote .card .tick svg{opacity:0;transition:opacity .15s}
+#rmca-quote .card.sel .tick svg{opacity:1}
+#rmca-quote .card .pn{font-size:13px;letter-spacing:.8px;text-transform:uppercase;color:var(--red);font-weight:600}
+#rmca-quote .card .nm{font-size:19px;font-weight:700;color:var(--navy);padding-right:32px;line-height:1.3}
+#rmca-quote .card .ds{font-size:15px;color:var(--body);flex:1;line-height:1.45}
+#rmca-quote .card .note{font-size:14px;color:var(--muted);font-style:italic}
+#rmca-quote .card .flag{
+  display:inline-block;font-size:11.5px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;
+  color:var(--warn);background:var(--warnbg);border:1px solid var(--warnln);border-radius:var(--rp);padding:3px 11px;
+}
+#rmca-quote .card .prices{border-top:1px solid var(--line);padding-top:13px;margin-top:2px;font-size:15px}
+#rmca-quote .card .prow{display:flex;justify-content:space-between;gap:12px;color:var(--body);padding:3px 0}
+#rmca-quote .card .prow.total{color:var(--navy);font-size:20px;font-weight:800;padding-top:9px;margin-top:6px;border-top:1px dashed var(--line2)}
+
+/* ---------- states ---------- */
+#rmca-quote .empty{color:var(--muted);font-size:16px;padding:28px;text-align:center;border:1px dashed var(--line2);border-radius:var(--rc);background:#fff}
+#rmca-quote .empty a{color:var(--blue);font-weight:600;text-decoration:none}
+#rmca-quote .spin{width:16px;height:16px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* ---------- sticky total bar ---------- */
+#rmca-quote .bar{
+  position:fixed;left:0;right:0;bottom:0;z-index:60;background:#fff;
+  border-top:1px solid var(--line2);box-shadow:0 -6px 24px -10px rgba(16,24,40,.22);
+  transform:translateY(110%);transition:transform .28s cubic-bezier(.3,.9,.3,1);
+}
+#rmca-quote .bar.show{transform:none}
+#rmca-quote .bar .inner{max-width:1140px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+#rmca-quote .bar .lbl{font-size:14px;color:var(--muted)}
+#rmca-quote .bar .amt{font-size:28px;font-weight:800;color:var(--navy);line-height:1.15}
+#rmca-quote .bar .amt small{font-size:14px;color:var(--muted);font-weight:400;margin-left:9px}
+#rmca-quote .barpad{height:98px}
+
+/* ---------- disclaimer ---------- */
+#rmca-quote .disc{border:1px solid var(--line);background:#fff;border-radius:var(--rc);padding:22px 24px;color:var(--body);font-size:15.5px;margin-top:26px}
+#rmca-quote .disc b{color:var(--navy);font-weight:700}
+
+/* ---------- modal ---------- */
+#rmca-quote .modal{position:fixed;inset:0;z-index:100;display:none;background:rgba(5,24,75,.55);backdrop-filter:blur(4px);padding:20px;overflow-y:auto}
+#rmca-quote .modal.show{display:block}
+#rmca-quote .sheet{
+  max-width:620px;margin:40px auto;background:#fff;border-radius:var(--rc);
+  padding:34px;box-shadow:0 24px 60px -12px rgba(16,24,40,.3);animation:pop .25s cubic-bezier(.3,.9,.3,1)
+}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.98)}}
+#rmca-quote .sheet h3{margin:0 0 6px;font-size:28px;font-weight:800;color:var(--navy)}
+#rmca-quote .sheet .hint{color:var(--body);font-size:16px;margin:0 0 24px}
+#rmca-quote .recap{background:var(--alt);border:1px solid var(--line);border-radius:12px;padding:17px 19px;margin:0 0 24px;font-size:15px}
+#rmca-quote .recap .r{display:flex;justify-content:space-between;gap:16px;padding:5px 0;color:var(--body)}
+#rmca-quote .recap .r b{color:var(--navy);font-weight:600;text-align:right}
+#rmca-quote .recap .r.tot{border-top:1px solid var(--line2);margin-top:9px;padding-top:11px;color:var(--navy);font-weight:800;font-size:19px}
+#rmca-quote .modal .x{float:right;background:none;border:0;color:var(--muted);font-size:30px;line-height:1;cursor:pointer;padding:0 0 0 12px}
+#rmca-quote .modal .x:hover{color:var(--navy)}
+#rmca-quote .hp{position:absolute;left:-9999px;opacity:0;height:0;width:0}
+#rmca-quote .done{text-align:center;padding:22px 0}
+#rmca-quote .done .ic{width:66px;height:66px;border-radius:50%;background:#d1fadf;display:grid;place-items:center;margin:0 auto 20px}
+#rmca-quote .formerr{display:none;background:#fef3f2;border:1px solid #fda29b;color:#b42318;border-radius:10px;padding:13px 16px;font-size:15px;margin-bottom:18px}
+#rmca-quote .formerr.show{display:block}
+
+/* ================= FOOTER (matches rockymountaincaraudio.com) ================= */
+#rmca-footer{background:var(--navy2);color:#fff;font-family:'Bai Jamjuree',Inter,system-ui,sans-serif;padding:64px 0 28px;font-size:16px;line-height:1.6}
+#rmca-footer .fwrap{max-width:1140px;margin:0 auto;padding:0 24px}
+#rmca-footer .fcols{display:grid;grid-template-columns:1.4fr 1fr 1.3fr 1.6fr;gap:40px}
+@media(max-width:940px){#rmca-footer .fcols{grid-template-columns:1fr 1fr;gap:36px}}
+@media(max-width:560px){#rmca-footer .fcols{grid-template-columns:1fr;gap:32px}}
+#rmca-footer .flogo{display:inline-block;background:#fff;border-radius:10px;padding:8px 12px;margin-bottom:18px}
+#rmca-footer .flogo img{display:block;height:70px;width:auto}
+#rmca-footer .ftag{color:#cbd5e0;max-width:280px;margin:0;font-size:15.5px}
+#rmca-footer h4{margin:0 0 18px;font-size:19px;font-weight:700;color:#fff}
+#rmca-footer ul{list-style:none;margin:0;padding:0}
+#rmca-footer li{margin:0 0 11px}
+#rmca-footer a{color:#e6ebf5;text-decoration:none;transition:color .15s}
+#rmca-footer a:hover{color:var(--red)}
+#rmca-footer .fcontact li{display:flex;align-items:flex-start;gap:11px;color:#e6ebf5}
+#rmca-footer .fcontact svg{flex:0 0 auto;margin-top:5px}
+#rmca-footer .fdiv{border-top:1px solid rgba(255,255,255,.22);margin:44px 0 22px}
+#rmca-footer .fcopy{text-align:center;color:#cbd5e0;font-size:15px;margin:0}
+
+</style>
+</head>
+<body>
+
+<div id="rmca-quote">
+
+  <!-- ============ HERO ============ -->
+  <div class="hero">
+    <div class="wrap">
+      <span class="eyebrow">Instant Estimate</span>
+      <h1>Build Your <span>Upgrade</span></h1>
+      <p class="sub">Tell us what you drive and we'll show you exactly what fits — with real installed pricing, in under a minute.</p>
+      <div class="stepper" id="stepper">
+        <i class="on" data-s="1"><b>1</b> Your Vehicle</i><em>—</em>
+        <i data-s="2"><b>2</b> Pick Your Gear</i><em>—</em>
+        <i data-s="3"><b>3</b> Request Quote</i>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+
+    <!-- ============ STEP 1 : VEHICLE ============ -->
+    <section class="panel" id="stepVehicle">
+      <h2>What are you driving?</h2>
+      <p class="hint">We check your exact dash opening so you only see head units that physically fit.</p>
+
+      <div class="grid4">
+        <div class="field" id="f-make">
+          <label for="selMake">Make</label>
+          <select id="selMake"><option value="">Loading…</option></select>
+        </div>
+        <div class="field" id="f-model">
+          <label for="selModel">Model</label>
+          <select id="selModel" disabled><option value="">Select a make first</option></select>
+        </div>
+        <div class="field" id="f-year">
+          <label for="selYear">Year</label>
+          <select id="selYear" disabled><option value="">Select a model first</option></select>
+        </div>
+        <div class="field" id="f-trim">
+          <label for="selTrim">Trim / Options</label>
+          <select id="selTrim" disabled><option value="">Select a year first</option></select>
+        </div>
+      </div>
+
+      <div class="errmsg" id="vehErr" style="margin-top:14px"></div>
+
+      <div style="margin-top:22px">
+        <button class="btn btn-primary" id="btnFind" disabled>Show What Fits My Car</button>
+      </div>
+    </section>
+
+    <!-- ============ STEP 2 : PRODUCTS ============ -->
+    <section id="stepProducts" hidden>
+
+      <div class="veh" id="vehBar">
+        <div>
+          <div class="vname" id="vehName">—</div>
+          <div class="vmeta" id="vehMeta">—</div>
+        </div>
+        <button class="btn btn-ghost" id="btnChange">Change Vehicle</button>
+      </div>
+
+      <!-- Every product section is rendered here from the sheet. Add a new
+           Category on the Products tab and it shows up automatically. -->
+      <div id="sections"></div>
+
+      <div class="disc">
+        <b>This is an estimate, not a final invoice.</b> Pricing shown covers the product plus standard
+        installation labor and the extra parts your vehicle needs. Final cost can shift based on your
+        vehicle's condition, hidden factory options, and any custom work — and there's usually room to
+        move on price. Send the quote over and we'll confirm everything with you directly.
+      </div>
+
+      <div class="barpad"></div>
+    </section>
+
+  </div><!-- /wrap -->
+
+  <!-- ============ STICKY TOTAL BAR ============ -->
+  <div class="bar" id="bar">
+    <div class="inner">
+      <div>
+        <div class="lbl" id="barCount">0 items selected</div>
+        <div class="amt" id="barTotal">$0<small>estimated</small></div>
+      </div>
+      <button class="btn btn-primary" id="btnQuote">Request My Quote →</button>
+    </div>
+  </div>
+
+  <!-- ============ QUOTE MODAL ============ -->
+  <div class="modal" id="modal">
+    <div class="sheet" id="sheet">
+      <div id="modalForm">
+        <button class="x" id="btnClose" aria-label="Close">&times;</button>
+        <h3>Request Your Quote</h3>
+        <p class="hint">We'll confirm fitment and get you a firm number — usually same day.</p>
+
+        <div class="recap" id="recap"></div>
+        <div class="formerr" id="formErr"></div>
+
+        <form id="quoteForm" novalidate>
+          <div class="grid2">
+            <div class="field" id="f-fn">
+              <label for="qFirst">First Name</label>
+              <input id="qFirst" name="first_name" autocomplete="given-name" placeholder="Jordan">
+              <div class="errmsg">Required</div>
+            </div>
+            <div class="field" id="f-ln">
+              <label for="qLast">Last Name</label>
+              <input id="qLast" name="last_name" autocomplete="family-name" placeholder="Reyes">
+              <div class="errmsg">Required</div>
+            </div>
+          </div>
+          <div class="grid2" style="margin-top:14px">
+            <div class="field" id="f-em">
+              <label for="qEmail">Email</label>
+              <input id="qEmail" name="email" type="email" autocomplete="email" placeholder="you@email.com">
+              <div class="errmsg">Enter a valid email</div>
+            </div>
+            <div class="field" id="f-ph">
+              <label for="qPhone">Phone</label>
+              <input id="qPhone" name="phone" type="tel" autocomplete="tel" placeholder="(970) 555-0134">
+              <div class="errmsg">Enter a valid phone number</div>
+            </div>
+          </div>
+          <div style="margin-top:14px">
+            <div class="field" id="f-zip" style="max-width:220px">
+              <label for="qZip">ZIP Code</label>
+              <input id="qZip" name="zip" inputmode="numeric" autocomplete="postal-code" placeholder="81657">
+              <div class="errmsg">Enter a 5-digit ZIP</div>
+            </div>
+          </div>
+          <div style="margin-top:14px">
+            <div class="field">
+              <label for="qNotes">Anything else we should know? <span style="text-transform:none;letter-spacing:0;color:var(--muted)">(optional)</span></label>
+              <textarea id="qNotes" name="notes" placeholder="Factory amp, existing subs, timing, questions…"></textarea>
+            </div>
+          </div>
+
+          <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off">
+
+          <button type="submit" class="btn btn-primary btn-block" id="btnSend" style="margin-top:22px">Send My Quote Request</button>
+          <p style="color:var(--muted);font-size:12.5px;text-align:center;margin:14px 0 0">
+            No spam, no automated calls. We only use this to send your quote.
+          </p>
+        </form>
+      </div>
+
+      <div id="modalDone" hidden>
+        <div class="done">
+          <div class="ic">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5.5 5.5L20 7" stroke="#12b76a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <h3>Quote request sent</h3>
+          <p class="hint" style="margin-bottom:24px">We've got your build. Expect a call or email shortly — usually the same day.</p>
+          <a class="btn btn-primary" href="tel:+19703310170">Or Call Us Now</a>
+          <div style="margin-top:14px">
+            <button class="btn btn-ghost" id="btnDone">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ============ SITE FOOTER (mirrors rockymountaincaraudio.com) ============ -->
+  <footer id="rmca-footer">
+    <div class="fwrap">
+      <div class="fcols">
+
+        <div>
+          <a class="flogo" href="https://rockymountaincaraudio.com">
+            <img src="https://images.leadconnectorhq.com/image/f_webp/q_80/r_1200/u_https://assets.cdn.filesafe.space/YW4CXZDmGP1h0ADySZSi/media/79e1414c-a646-4716-955a-c7a98ea7d588.jpeg"
+                 alt="Rocky Mountain Car Audio">
+          </a>
+          <p class="ftag">Colorado's trusted destination for premium car audio, electronics, and lighting installations.</p>
+        </div>
+
+        <div>
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="https://rockymountaincaraudio.com">Home</a></li>
+            <li><a href="https://rockymountaincaraudio.com/#section-WHT_FAUkw6">About</a></li>
+            <li><a href="https://rockymountaincaraudio.com/#section-ZxdZfeSeGE">Services</a></li>
+            <li><a href="https://rockymountaincaraudio.com/#section-Us0NeJo_5Z">Reviews</a></li>
+            <li><a href="https://rockymountaincaraudio.com/#section-qXFqcTgNuu">Contact</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Services</h4>
+          <ul>
+            <li><a href="https://rockymountaincaraudio.com/#section-ZxdZfeSeGE">Upgrade To CarPlay System</a></li>
+            <li><a href="https://rockymountaincaraudio.com/#section-ZxdZfeSeGE">GPS Tracker Installation</a></li>
+            <li><a href="https://rockymountaincaraudio.com/#section-ZxdZfeSeGE">Speaker System Upgrade</a></li>
+            <li><a href="https://rockymountaincaraudio.com/#section-ZxdZfeSeGE">Car Lighting System</a></li>
+            <li><a href="https://rockymountaincaraudio.com/#section-ZxdZfeSeGE">Remote Start</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Services</h4>
+          <ul class="fcontact">
+            <li>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="#fd253c"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.2.4 2.4.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 013 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.4 0 .7-.2 1l-2.3 2.2z"/></svg>
+              <a href="tel:+19703310170">+1 970-331-0170</a>
+            </li>
+            <li>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="#fd253c"><path d="M20 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V6a2 2 0 00-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+              <a class="femail" data-u="gavin" data-d="rockymountaincaraudio.com" href="#">email us</a>
+            </li>
+            <li>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="#fd253c"><path d="M12 2a7 7 0 00-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 00-7-7zm0 9.5A2.5 2.5 0 1112 6.5a2.5 2.5 0 010 5z"/></svg>
+              <a href="https://www.google.com/maps/search/?api=1&amp;query=129+N+Frontage+Rd+W%2C+Vail%2C+CO+81657" target="_blank" rel="noopener">129 N Frontage Rd W, Vail, CO 81657, USA</a>
+            </li>
+          </ul>
+        </div>
+
+      </div>
+
+      <div class="fdiv"></div>
+      <p class="fcopy">&copy; 2026 Rocky Mountain Car Audio. All rights reserved.</p>
+    </div>
+  </footer>
+
+</div><!-- /#rmca-quote -->
+
+<script>
+(function(){
+"use strict";
+
+/* =========================================================================
+   CONFIG — the only thing you should ever need to edit in this file.
+   ========================================================================= */
+var CFG = {
+  FIT_SHEET_ID : '1CAnlFfO_YJhGY1lctvFVkhZtMfoF6YDFFNY-eQSIRQg', // DINP1
+  FIT_TAB      : 'DIN fitment',
+  FIT_HEADERS  : 1,
+
+  /* ----------------------------------------------------------------------
+     PRODUCT SOURCE
+     Point this at the PUBLIC mirror sheet, never the master that holds
+     "Our Cost". See the two commented presets below — swap which one is
+     active when the mirror is ready.
+     ---------------------------------------------------------------------- */
+
+  // ACTIVE — PROD_Public, the public mirror. Carries only customer-safe
+  // columns; "Our Cost", labour breakdown, add-on part IDs, the Wiring
+  // category and the Settings tab are left behind in the private master.
+  PROD_SHEET_ID: '1L0gAi58-E2ysHJYEG2WL_1sgdrDt84sBvnd_wLXrVVA',
+  PROD_TAB     : 'Products',
+  PROD_HEADERS : 1,
+  PROD_COLS    : { id:'A', category:'B', brand:'C', part:'D', desc:'E', msrp:'F',
+                   addonCount:'G', addonCost:'H', installed:'I', notes:'J',
+                   active:'K', din:'L' },
+
+  // The private master (PROD_Database) is set to Restricted and its ID is
+  // deliberately not written here. Never point this page at it.
+
+  WEB3FORMS_KEY: 'd2957365-f63a-4ade-82f3-cd07535e750e',
+
+  SHOP_PHONE   : '+19703310170',
+  SHOP_PHONE_TXT:'(970) 331-0170',
+
+  /* ----------------------------------------------------------------------
+     ADDING A NEW CATEGORY (e.g. "Backup Camera")
+     Just add it in the Category column on the Products tab. Nothing here
+     needs to change — it gets its own section, brand dropdowns, MSRP sort
+     and quote line automatically, and appears alphabetically after the
+     categories listed in SECTIONS below.
+
+     Optional tweaks, only if you want them:
+       SECTIONS         pin it to a specific position in the page order
+       LABELS           override the heading (otherwise auto-pluralised)
+       FITMENT_FILTERED make it filter by the vehicle's DIN, like head units
+       HIDDEN_CATS      hide it from customers entirely, like Wiring
+     ---------------------------------------------------------------------- */
+
+  // Preferred display order. Any other category found in the sheet is
+  // appended after these, alphabetically.
+  SECTIONS     : ['Head Unit','Remote Start','Dashcam'],
+
+  // Heading overrides. Anything not listed is pluralised automatically,
+  // so "Backup Camera" renders as "Backup Cameras" with no config.
+  LABELS       : { 'Dashcam':'Dash Cameras', 'Remote Start':'Remote Start' },
+
+  // Categories matched against the vehicle's dash opening. Everything else
+  // is treated as universal fitment.
+  FITMENT_FILTERED : ['Head Unit'],
+
+  // Never shown to a customer and never even downloaded.
+  HIDDEN_CATS  : ['Wiring']
+};
+
+/* Fitment column letters on the DIN fitment tab */
+var FIT = { CODE:'A', MAKE:'B', MODEL:'C', YEAR:'D', TRIM:'E', DIN:'F', DINLABEL:'G' };
+
+/* =========================================================================
+   Google Sheets (gviz) helper
+   ========================================================================= */
+var _cache = {};
+
+/* Last-known-good responses, so a Google hiccup or rate-limit doesn't blank
+   the page. sessionStorage can throw (private mode, sandboxed iframe), so
+   every access is wrapped. */
+var STASH = 'rmca_q_';
+function stashGet(k){
+  try{
+    var raw = sessionStorage.getItem(STASH + k);
+    if(!raw) return null;
+    var o = JSON.parse(raw);
+    if(Date.now() - o.t > 864e5) return null;    // 24h
+    return o.v;
+  }catch(e){ return null; }
+}
+function stashPut(k, v){
+  try{ sessionStorage.setItem(STASH + k, JSON.stringify({ t:Date.now(), v:v })); }catch(e){}
+}
+function hashKey(s){
+  var i, ch, hh = 0;
+  for(i = 0; i < s.length; i++){ ch = s.charCodeAt(i); hh = ((hh << 5) - hh) + ch; hh |= 0; }
+  return String(hh);
+}
+function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+
+/* The gviz query language has NO escape syntax for quote characters — the SQL
+   trick of doubling them ('' ) is a parse error. Instead we pick whichever
+   quote character the value doesn't contain. Values holding BOTH (none today,
+   but trims are full of inch marks so it's a matter of time) fall back to a
+   prefix match, which the caller re-verifies against the full value. */
+function cmp(col, op, v){
+  var s = String(v);
+  if(s.indexOf("'") < 0) return col + ' ' + op + " '" + s + "'";
+  if(s.indexOf('"') < 0) return col + ' ' + op + ' "' + s + '"';
+  var head = s.split(/['"]/)[0];
+  var pre = col + " starts with '" + head + "'";
+  return (op === '!=') ? ('not (' + pre + ')') : pre;
+}
+function eq(col, v){ return cmp(col, '=', v); }
+
+function gviz(sheetId, tab, headers, tq){
+  var url = 'https://docs.google.com/spreadsheets/d/' + sheetId +
+            '/gviz/tq?sheet=' + encodeURIComponent(tab) +
+            '&headers=' + headers +
+            '&tq=' + encodeURIComponent(tq);
+
+  if(_cache[url]) return _cache[url];
+  var key = hashKey(url);
+
+  function attempt(){
+    return fetch(url, { credentials:'omit' })
+      .then(function(r){
+        // 429/5xx are transient — worth one retry. 4xx are not.
+        if(!r.ok){
+          var err = new Error('Could not reach the database (HTTP ' + r.status + ')');
+          err.retryable = (r.status === 429 || r.status >= 500);
+          throw err;
+        }
+        return r.text();
+      })
+      .then(function(txt){
+        var s = txt.indexOf('{'), e = txt.lastIndexOf('}');
+        if(s < 0) throw new Error('Unexpected response from the database');
+        var j = JSON.parse(txt.slice(s, e + 1));
+        if(j.status === 'error'){
+          var m = (j.errors && j.errors[0] && (j.errors[0].detailed_message || j.errors[0].message)) || 'query error';
+          throw new Error('Database query failed: ' + String(m).replace(/<[^>]*>/g,''));
+        }
+        var rows = (j.table && j.table.rows) || [];
+        return rows.map(function(r){
+          var cells = r.c || [];
+          return cells.map(function(c){ return (c && c.v !== undefined && c.v !== null) ? c.v : null; });
+        });
+      });
+  }
+
+  var p = attempt()
+    .catch(function(err){
+      if(!err.retryable) throw err;
+      return wait(800).then(attempt);
+    })
+    .then(function(rows){
+      stashPut(key, rows);
+      return rows;
+    })
+    .catch(function(err){
+      // Serve the last good copy rather than showing a dead page.
+      var old = stashGet(key);
+      if(old) return old;
+      throw err;
+    });
+
+  _cache[url] = p;
+  p.catch(function(){ delete _cache[url]; });   // don't cache hard failures
+  return p;
+}
+
+/* Distinct values of one column, with optional WHERE clauses.
+   gviz refuses GROUP BY without an aggregate, so we count a column we ignore. */
+function distinct(col, where, orderDesc){
+  var tq = 'select ' + col + ', count(' + FIT.CODE + ')' +
+           (where ? ' where ' + where : '') +
+           ' group by ' + col +
+           ' order by ' + col + (orderDesc ? ' desc' : ' asc');
+  return gviz(CFG.FIT_SHEET_ID, CFG.FIT_TAB, CFG.FIT_HEADERS, tq)
+    .then(function(rows){ return rows.map(function(r){ return r[0]; }); });
+}
+
+/* =========================================================================
+   Small DOM / format utils
+   ========================================================================= */
+function $(id){ return document.getElementById(id); }
+function esc(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function money(n){
+  n = Number(n) || 0;
+  return '$' + n.toLocaleString('en-US', { minimumFractionDigits:2, maximumFractionDigits:2 });
+}
+function money0(n){
+  n = Number(n) || 0;
+  return '$' + Math.round(n).toLocaleString('en-US');
+}
+function fill(sel, items, placeholder, valueOf, labelOf){
+  sel.innerHTML = '';
+  var o = document.createElement('option');
+  o.value = ''; o.textContent = placeholder;
+  sel.appendChild(o);
+  items.forEach(function(it){
+    var op = document.createElement('option');
+    op.value = valueOf ? valueOf(it) : it;
+    op.textContent = labelOf ? labelOf(it) : it;
+    sel.appendChild(op);
+  });
+  sel.disabled = false;
+}
+function lock(sel, msg){
+  sel.innerHTML = '<option value="">' + esc(msg) + '</option>';
+  sel.disabled = true;
+}
+function setStep(n){
+  [].forEach.call(document.querySelectorAll('#stepper i'), function(el){
+    var s = Number(el.getAttribute('data-s'));
+    el.classList.toggle('on', s === n);
+    el.classList.toggle('done', s < n);
+  });
+}
+
+/* =========================================================================
+   STATE
+   ========================================================================= */
+var S = {
+  make:'', model:'', year:'', trim:null,   // trim null = "no trim variants"
+  code:'', din:'', dinLabel:'',
+  products:null,                            // cached catalog
+  picked:{}                                 // category -> product object
+};
+
+var selMake  = $('selMake'), selModel = $('selModel'),
+    selYear  = $('selYear'), selTrim  = $('selTrim'),
+    btnFind  = $('btnFind'), vehErr   = $('vehErr');
+
+/* Guards against a slow response for an abandoned selection overwriting a
+   newer one (change make -> change make again before the first query lands). */
+var seq = { model:0, year:0, trim:0 };
+
+/* True when a blank trim row genuinely exists for this vehicle, i.e. leaving
+   the placeholder selected is a valid answer rather than "nothing picked". */
+var blankTrimIsValid = false;
+
+function showVehErr(msg){
+  vehErr.textContent = msg || '';
+  vehErr.style.display = msg ? 'block' : 'none';
+}
+
+/* =========================================================================
+   STEP 1 — cascading vehicle selects
+   ========================================================================= */
+distinct(FIT.MAKE)
+  .then(function(makes){
+    fill(selMake, makes.filter(Boolean), 'Select make');
+  })
+  .catch(function(e){
+    lock(selMake, 'Unavailable');
+    showVehErr(e.message + ' — please call us at ' + CFG.SHOP_PHONE_TXT + '.');
+  });
+
+selMake.addEventListener('change', function(){
+  S.make = selMake.value; S.model = ''; S.year = ''; S.trim = null;
+  lock(selYear, 'Select a model first');
+  lock(selTrim, 'Select a year first');
+  btnFind.disabled = true; showVehErr('');
+  if(!S.make){ lock(selModel, 'Select a make first'); return; }
+
+  lock(selModel, 'Loading…');
+  var my = ++seq.model;
+  distinct(FIT.MODEL, eq(FIT.MAKE, S.make))
+    .then(function(models){
+      if(my !== seq.model) return;
+      fill(selModel, models.filter(Boolean), 'Select model');
+    })
+    .catch(function(e){ if(my !== seq.model) return; lock(selModel, 'Unavailable'); showVehErr(e.message); });
+});
+
+selModel.addEventListener('change', function(){
+  S.model = selModel.value; S.year = ''; S.trim = null;
+  lock(selTrim, 'Select a year first');
+  btnFind.disabled = true; showVehErr('');
+  if(!S.model){ lock(selYear, 'Select a model first'); return; }
+
+  lock(selYear, 'Loading…');
+  var my = ++seq.year;
+  distinct(FIT.YEAR, eq(FIT.MAKE, S.make) + ' and ' + eq(FIT.MODEL, S.model), true)
+    .then(function(years){
+      if(my !== seq.year) return;
+      fill(selYear, years.filter(Boolean), 'Select year');
+    })
+    .catch(function(e){ if(my !== seq.year) return; lock(selYear, 'Unavailable'); showVehErr(e.message); });
+});
+
+selYear.addEventListener('change', function(){
+  S.year = selYear.value; S.trim = null;
+  btnFind.disabled = true; showVehErr('');
+  if(!S.year){ lock(selTrim, 'Select a year first'); return; }
+
+  lock(selTrim, 'Loading…');
+  var where = eq(FIT.MAKE, S.make) +
+              ' and ' + eq(FIT.MODEL, S.model) +
+              ' and ' + eq(FIT.YEAR, S.year);
+
+  var my = ++seq.trim;
+  distinct(FIT.TRIM, where)
+    .then(function(trims){
+      if(my !== seq.trim) return;
+      var real = trims.filter(function(t){ return t !== null && String(t).trim() !== ''; });
+
+      if(real.length === 0){
+        // No trim variants for this vehicle/year — nothing to ask.
+        S.trim = null;
+        blankTrimIsValid = true;
+        lock(selTrim, 'Not applicable');
+        btnFind.disabled = false;
+        return;
+      }
+      // Some rows may be blank *and* some named — offer both.
+      blankTrimIsValid = trims.length > real.length;
+      fill(selTrim, real, blankTrimIsValid ? 'Standard / not listed' : 'Select trim');
+      // Only pre-arm the button when the blank option maps to a real sheet row.
+      btnFind.disabled = !blankTrimIsValid;
+      S.trim = null;
+    })
+    .catch(function(e){ if(my !== seq.trim) return; lock(selTrim, 'Unavailable'); showVehErr(e.message); });
+});
+
+selTrim.addEventListener('change', function(){
+  S.trim = selTrim.value === '' ? null : selTrim.value;
+  // Placeholder selected on a vehicle with no blank row = no valid answer yet.
+  btnFind.disabled = (S.trim === null && !blankTrimIsValid);
+  showVehErr('');
+});
+
+/* =========================================================================
+   Resolve DIN for the chosen vehicle, then load products
+   ========================================================================= */
+btnFind.addEventListener('click', function(){
+  if(!S.make || !S.model || !S.year) return;
+
+  btnFind.disabled = true;
+  btnFind.innerHTML = '<span class="spin"></span> Checking fitment…';
+  showVehErr('');
+
+  var where = eq(FIT.MAKE, S.make) +
+              ' and ' + eq(FIT.MODEL, S.model) +
+              ' and ' + eq(FIT.YEAR, S.year) +
+              ' and ' + (S.trim === null ? (FIT.TRIM + ' is null') : eq(FIT.TRIM, S.trim));
+
+  var tq = 'select ' + FIT.CODE + ',' + FIT.DIN + ',' + FIT.DINLABEL + ',' + FIT.TRIM +
+           ' where ' + where + ' limit 25';
+
+  gviz(CFG.FIT_SHEET_ID, CFG.FIT_TAB, CFG.FIT_HEADERS, tq)
+    .then(function(rows){
+      if(!rows.length) throw new Error('We don’t have that exact configuration on file.');
+      // A prefix-match fallback can return neighbours, so confirm the exact trim.
+      var row = null, i;
+      for(i = 0; i < rows.length; i++){
+        var t = rows[i][3];
+        if(S.trim === null ? (t == null || String(t).trim() === '') : (String(t) === S.trim)){ row = rows[i]; break; }
+      }
+      if(!row) row = rows[0];
+      S.code     = row[0] || '';              // back-end only, never rendered
+      S.din      = row[1] == null ? '' : String(row[1]).trim();
+      S.dinLabel = row[2] || 'Unknown';
+      return loadProducts();
+    })
+    .then(function(){
+      renderVehicle();
+      renderAll();
+      $('stepVehicle').hidden = true;
+      $('stepProducts').hidden = false;
+      setStep(2);
+      window.scrollTo({ top:0, behavior:'smooth' });
+    })
+    .catch(function(e){
+      showVehErr(e.message + ' Give us a call at ' + CFG.SHOP_PHONE_TXT + ' and we’ll sort it out.');
+    })
+    .then(function(){
+      btnFind.disabled = false;
+      btnFind.textContent = 'Show What Fits My Car';
+    });
+});
+
+/* =========================================================================
+   Product catalog
+   Only safe columns are requested. Our Cost (F) and Add-On IDs (K-O) are
+   never fetched, so they never exist in the browser.
+   ========================================================================= */
+function loadProducts(){
+  if(S.products) return Promise.resolve(S.products);
+
+  var C = CFG.PROD_COLS;
+  // Fixed order — the parser below reads positionally, so don't reorder.
+  var cols = [C.id, C.category, C.brand, C.part, C.desc, C.msrp,
+              C.addonCount, C.addonCost, C.installed, C.notes, C.active, C.din].join(',');
+
+  var where = C.category + ' is not null and lower(' + C.active + ")='yes'";
+  CFG.HIDDEN_CATS.forEach(function(c){ where += ' and ' + cmp(C.category, '!=', c); });
+
+  return gviz(CFG.PROD_SHEET_ID, CFG.PROD_TAB, CFG.PROD_HEADERS,
+              'select ' + cols + ' where ' + where + ' order by ' + C.msrp + ' desc')
+    .then(function(rows){
+      S.products = rows.map(function(r){
+        return {
+          id       : String(r[0] || '').trim(),
+          category : String(r[1] || '').trim(),
+          brand    : String(r[2] || 'Other').trim(),
+          part     : String(r[3] || '').trim(),
+          desc     : String(r[4] || '').trim(),
+          msrp     : Number(r[5]) || 0,
+          addonCnt : Number(r[6]) || 0,
+          addonCost: Number(r[7]) || 0,
+          installed: Number(r[8]) || 0,
+          notes    : r[9] || '',
+          din      : r[11] == null ? '' : String(r[11]).trim()
+        };
+      }).filter(function(p){ return p.id && p.category && p.installed > 0; });
+      return S.products;
+    });
+}
+
+function itemTotal(p){ return p.installed + p.addonCost; }
+
+/* Heading for a category. Uses CFG.LABELS if present, otherwise pluralises. */
+function sectionLabel(cat){
+  if(CFG.LABELS && CFG.LABELS[cat]) return CFG.LABELS[cat];
+  var s = String(cat || '').trim();
+  if(!s) return 'Other';
+  if(/s$/i.test(s)) return s;                              // already plural
+  if(/[^aeiou]y$/i.test(s)) return s.slice(0, -1) + 'ies';  // Accessory -> Accessories
+  if(/(x|z|ch|sh)$/i.test(s)) return s + 'es';              // Switch -> Switches
+  return s + 's';
+}
+
+/* Does this category get filtered against the vehicle's dash opening? */
+function isFitmentFiltered(cat){
+  return (CFG.FITMENT_FILTERED || []).indexOf(cat) >= 0;
+}
+
+/* Page order: configured sections first, then anything else alphabetically.
+   Sorting the extras keeps section order stable when prices change. */
+function sectionOrder(cats){
+  var extra = cats.filter(function(c){ return CFG.SECTIONS.indexOf(c) < 0; })
+                  .sort(function(a, b){ return a.localeCompare(b); });
+  return CFG.SECTIONS.concat(extra);
+}
+
+/* =========================================================================
+   DIN fitment rules
+     vehicle 1 -> single only        -> head units sized 1
+     vehicle 2 -> single or double   -> head units sized 1 or 2
+     vehicle 3 -> double only        -> head units sized 2
+     vehicle 4 -> nonstandard chassis-> contact us
+     vehicle 5 -> no kit available   -> contact us
+     vehicle '' -> unknown           -> contact us
+   product DIN blank -> shown, flagged "fitment not confirmed"
+   ========================================================================= */
+function vehicleIsStandard(){ return S.din === '1' || S.din === '2' || S.din === '3'; }
+
+function headUnitFits(p){
+  if(!p.din) return { ok:true, unverified:true };
+  var d = p.din;
+  if(S.din === '1') return { ok: d === '1' };
+  if(S.din === '2') return { ok: d === '1' || d === '2' };
+  if(S.din === '3') return { ok: d === '2' };
+  return { ok:false };
+}
+
+function dinNotice(){
+  if(S.din === '4'){
+    return { cls:'notice', h:'Nonstandard dash on this vehicle',
+      p:'Your ' + esc(S.year + ' ' + S.make + ' ' + S.model) + ' uses a nonstandard radio chassis ' +
+        '(modular, shallow, or L-chassis). It’s absolutely doable — it just needs a hands-on look ' +
+        'before we can price the head unit. Everything below still applies.' };
+  }
+  if(S.din === '5'){
+    return { cls:'notice', h:'No off-the-shelf dash kit for this vehicle',
+      p:'The major kit manufacturers don’t make a standard kit for this one. That doesn’t mean it can’t ' +
+        'be done — we regularly use third-party and custom solutions. Call us and we’ll talk options.' };
+  }
+  return { cls:'notice bad', h:'We don’t have fitment data for this vehicle yet',
+    p:'This one isn’t in our fitment database, which usually just means it’s very new or very rare. ' +
+      'Give us a call and we’ll confirm what fits.' };
+}
+
+/* =========================================================================
+   RENDER
+   ========================================================================= */
+function renderVehicle(){
+  $('vehName').textContent = S.year + ' ' + S.make + ' ' + S.model + (S.trim ? ' — ' + S.trim : '');
+  $('vehMeta').innerHTML = 'Dash opening: <b>' + esc(S.dinLabel) + '</b>';
+}
+
+function renderAll(){
+  var byCat = {};
+  (S.products || []).forEach(function(p){
+    (byCat[p.category] = byCat[p.category] || []).push(p);
+  });
+
+  $('sections').innerHTML = sectionOrder(Object.keys(byCat)).map(function(cat){
+    return '<div class="sec" data-cat="' + esc(cat) + '">' + renderSection(cat, byCat[cat] || []) + '</div>';
+  }).join('');
+
+  wireCards();
+  updateBar();
+}
+
+function renderSection(cat, list){
+  var isHU  = isFitmentFiltered(cat);
+  var out   = [];
+  var items = list.slice();
+  var blocked = false;
+
+  if(isHU){
+    if(!vehicleIsStandard()){
+      blocked = true;
+    } else {
+      items = items.filter(function(p){
+        var f = headUnitFits(p);
+        p._unverified = !!f.unverified;
+        return f.ok;
+      });
+    }
+  }
+
+  var label = sectionLabel(cat);
+
+  out.push('<div class="sec-head"><h3>' + esc(label) + '</h3>');
+  if(blocked){
+    out.push('<span class="cnt">needs a look in person</span>');
+  } else {
+    out.push('<span class="cnt">' + items.length + ' option' + (items.length === 1 ? '' : 's') + '</span>');
+  }
+  out.push(isHU ? '<span class="tag">Matched to your vehicle</span>'
+                : '<span class="tag">Fits any vehicle</span>');
+  out.push('</div>');
+
+  if(blocked){
+    var n = dinNotice();
+    out.push('<div class="' + n.cls + '"><h4>' + n.h + '</h4><p>' + n.p +
+             ' <a href="tel:' + CFG.SHOP_PHONE + '">Call ' + CFG.SHOP_PHONE_TXT + '</a></p></div>');
+    return out.join('');
+  }
+
+  if(!items.length){
+    var msg = (isHU && list.length)
+      ? 'None of the ' + esc(label).toLowerCase() + ' we currently stock fit this dash (' +
+        esc(S.dinLabel) + '). We can order one that does — '
+      : 'Nothing in this category right now. We can order it in — ';
+    out.push('<div class="empty">' + msg +
+             '<a href="tel:' + CFG.SHOP_PHONE + '">call ' + CFG.SHOP_PHONE_TXT + '</a>.</div>');
+    return out.join('');
+  }
+
+  // group by brand, brands A-Z, products MSRP high -> low
+  var brands = {};
+  items.forEach(function(p){ (brands[p.brand] = brands[p.brand] || []).push(p); });
+  var names = Object.keys(brands).sort(function(a,b){ return a.localeCompare(b); });
+
+  names.forEach(function(b, i){
+    var ps = brands[b].sort(function(x,y){ return y.msrp - x.msrp; });
+    var lo = Math.min.apply(null, ps.map(itemTotal));
+    var hi = Math.max.apply(null, ps.map(itemTotal));
+    var range = (lo === hi) ? money0(lo) : money0(lo) + ' – ' + money0(hi);
+
+    out.push('<details class="brand" data-cat="' + esc(cat) + '"' + (i === 0 ? ' open' : '') + '>');
+    out.push('<summary><span style="display:flex;align-items:center;gap:9px">' +
+             '<span class="picked-dot"></span>' + esc(b) + '</span>' +
+             '<span class="right"><span>' + ps.length + ' model' + (ps.length === 1 ? '' : 's') +
+             '</span><span>' + range + '</span><span class="chev"></span></span></summary>');
+    out.push('<div class="cards">');
+    ps.forEach(function(p){ out.push(cardHTML(p)); });
+    out.push('</div></details>');
+  });
+
+  return out.join('');
+}
+
+function cardHTML(p){
+  var sel = S.picked[p.category] && S.picked[p.category].id === p.id;
+  var h = [];
+  h.push('<div class="card' + (sel ? ' sel' : '') + '" data-id="' + esc(p.id) + '" data-cat="' + esc(p.category) + '">');
+  h.push('<div class="tick"><svg width="12" height="12" viewBox="0 0 24 24" fill="none">' +
+         '<path d="M4 12.5l5.5 5.5L20 7" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>');
+  h.push('<div class="pn">' + esc(p.brand) + '</div>');
+  h.push('<div class="nm">' + esc(p.part || p.brand) + '</div>');
+  if(p.desc)  h.push('<div class="ds">' + esc(p.desc) + '</div>');
+  if(p.notes) h.push('<div class="note">' + esc(p.notes) + '</div>');
+  if(p._unverified) h.push('<div><span class="flag">Fitment not confirmed</span></div>');
+
+  h.push('<div class="prices">');
+  h.push('<div class="prow"><span>Product + installation</span><span>' + money(p.installed) + '</span></div>');
+  if(p.addonCnt > 0){
+    h.push('<div class="prow"><span>' + p.addonCnt + ' required part' + (p.addonCnt === 1 ? '' : 's') +
+           ' for your vehicle</span><span>' + money(p.addonCost) + '</span></div>');
+  }
+  h.push('<div class="prow total"><span>Estimate</span><span>' + money(itemTotal(p)) + '</span></div>');
+  h.push('</div></div>');
+  return h.join('');
+}
+
+function wireCards(){
+  [].forEach.call(document.querySelectorAll('#stepProducts .card'), function(el){
+    el.addEventListener('click', function(){
+      var id = el.getAttribute('data-id'), cat = el.getAttribute('data-cat');
+      var p = S.products.filter(function(x){ return x.id === id; })[0];
+      if(!p) return;
+
+      if(S.picked[cat] && S.picked[cat].id === id) delete S.picked[cat];   // toggle off
+      else S.picked[cat] = p;                                              // one per category
+
+      [].forEach.call(document.querySelectorAll('#stepProducts .card'), function(c){
+        if(c.getAttribute('data-cat') !== cat) return;
+        c.classList.toggle('sel', !!S.picked[cat] && c.getAttribute('data-id') === S.picked[cat].id);
+      });
+      [].forEach.call(document.querySelectorAll('#stepProducts .brand'), function(d){
+        if(d.getAttribute('data-cat') !== cat) return;
+        d.classList.toggle('has-pick', !!d.querySelector('.card.sel'));
+      });
+      updateBar();
+    });
+  });
+}
+
+function selectedList(){
+  return sectionOrder(Object.keys(S.picked))
+    .map(function(c){ return S.picked[c]; })
+    .filter(Boolean);
+}
+function grandTotal(){
+  return selectedList().reduce(function(s, p){ return s + itemTotal(p); }, 0);
+}
+
+function updateBar(){
+  var items = selectedList(), t = grandTotal();
+  $('barCount').textContent = items.length + ' item' + (items.length === 1 ? '' : 's') + ' selected';
+  $('barTotal').innerHTML = money(t) + '<small>estimated</small>';
+  $('bar').classList.toggle('show', items.length > 0);
+}
+
+/* =========================================================================
+   Change vehicle
+   ========================================================================= */
+$('btnChange').addEventListener('click', function(){
+  $('stepProducts').hidden = true;
+  $('stepVehicle').hidden = false;
+  S.picked = {};
+  updateBar();
+  setStep(1);
+  btnFind.disabled = false;
+  btnFind.textContent = 'Show What Fits My Car';
+  window.scrollTo({ top:0, behavior:'smooth' });
+});
+
+/* =========================================================================
+   QUOTE MODAL
+   ========================================================================= */
+var modal = $('modal');
+
+function openModal(){
+  var items = selectedList();
+  if(!items.length) return;
+
+  var r = [];
+  items.forEach(function(p){
+    r.push('<div class="r"><span>' + esc(p.category) + '</span><b>' +
+           esc(p.brand) + ' ' + esc(p.part) + '<br><span style="color:var(--muted);font-weight:400">' +
+           money(itemTotal(p)) + '</span></b></div>');
+  });
+  r.push('<div class="r"><span>Vehicle</span><b>' + esc(S.year + ' ' + S.make + ' ' + S.model) +
+         (S.trim ? '<br><span style="color:var(--muted);font-weight:400">' + esc(S.trim) + '</span>' : '') + '</b></div>');
+  r.push('<div class="r tot"><span>Estimated total</span><b>' + money(grandTotal()) + '</b></div>');
+  $('recap').innerHTML = r.join('');
+
+  $('modalForm').hidden = false;
+  $('modalDone').hidden = true;
+  $('formErr').classList.remove('show');
+  modal.classList.add('show');
+  document.body.style.overflow = 'hidden';
+  setStep(3);
+  setTimeout(function(){ try{ $('qFirst').focus(); }catch(e){} }, 60);
+}
+function closeModal(){
+  modal.classList.remove('show');
+  document.body.style.overflow = '';
+  setStep($('stepProducts').hidden ? 1 : 2);
+}
+
+$('btnQuote').addEventListener('click', openModal);
+$('btnClose').addEventListener('click', closeModal);
+$('btnDone').addEventListener('click', closeModal);
+modal.addEventListener('click', function(e){ if(e.target === modal) closeModal(); });
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && modal.classList.contains('show')) closeModal(); });
+
+/* ---------- validation ---------- */
+function mark(id, bad){ $(id).classList.toggle('err', bad); return !bad; }
+
+function validate(){
+  var ok = true;
+  ok = mark('f-fn', !$('qFirst').value.trim()) && ok;
+  ok = mark('f-ln', !$('qLast').value.trim()) && ok;
+  ok = mark('f-em', !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($('qEmail').value.trim())) && ok;
+  ok = mark('f-ph', $('qPhone').value.replace(/\D/g,'').length < 10) && ok;
+  ok = mark('f-zip', !/^\d{5}(-\d{4})?$/.test($('qZip').value.trim())) && ok;
+  return ok;
+}
+['qFirst','qLast','qEmail','qPhone','qZip'].forEach(function(id){
+  $(id).addEventListener('input', function(){
+    this.closest('.field').classList.remove('err');
+    $('formErr').classList.remove('show');
+  });
+});
+
+/* ---------- submit ---------- */
+$('quoteForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  if(!validate()) return;
+
+  var btn = $('btnSend');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span> Sending…';
+
+  var items = selectedList();
+  var lines = items.map(function(p){
+    return '• ' + p.category + ': ' + p.brand + ' ' + p.part +
+           '\n    Product + install: ' + money(p.installed) +
+           (p.addonCnt ? '\n    Required add-on parts (' + p.addonCnt + '): ' + money(p.addonCost) : '') +
+           '\n    Item estimate: ' + money(itemTotal(p)) +
+           '\n    Product ID: ' + p.id;
+  }).join('\n\n');
+
+  var vehicleStr = S.year + ' ' + S.make + ' ' + S.model + (S.trim ? ' (' + S.trim + ')' : '');
+
+  var message =
+    'NEW QUOTE REQUEST — Auto Quoting System\n' +
+    '========================================\n\n' +
+    'CUSTOMER\n' +
+    '  Name:  ' + $('qFirst').value.trim() + ' ' + $('qLast').value.trim() + '\n' +
+    '  Email: ' + $('qEmail').value.trim() + '\n' +
+    '  Phone: ' + $('qPhone').value.trim() + '\n' +
+    '  ZIP:   ' + $('qZip').value.trim() + '\n\n' +
+    'VEHICLE\n' +
+    '  ' + vehicleStr + '\n' +
+    '  DIN: ' + (S.din || 'unknown') + ' (' + S.dinLabel + ')\n' +
+    '  Fitment code: ' + S.code + '\n\n' +
+    'SELECTED ITEMS\n' +
+    lines + '\n\n' +
+    '----------------------------------------\n' +
+    'ESTIMATED TOTAL: ' + money(grandTotal()) + '\n' +
+    '(quoted before tax, shop supplies and any negotiated adjustment)\n' +
+    '----------------------------------------\n\n' +
+    'CUSTOMER NOTES\n' +
+    '  ' + ($('qNotes').value.trim() || '(none)') + '\n';
+
+  var payload = {
+    access_key : CFG.WEB3FORMS_KEY,
+    subject    : 'Quote Request — ' + vehicleStr + ' — ' + money(grandTotal()),
+    from_name  : 'RMCA Auto Quoting System',
+    // individual fields so they're filterable in the email / any integration
+    first_name : $('qFirst').value.trim(),
+    last_name  : $('qLast').value.trim(),
+    email      : $('qEmail').value.trim(),
+    phone      : $('qPhone').value.trim(),
+    zip        : $('qZip').value.trim(),
+    vehicle    : vehicleStr,
+    vehicle_code: S.code,
+    din        : S.din || 'unknown',
+    din_label  : S.dinLabel,
+    items      : items.map(function(p){ return p.category + ': ' + p.brand + ' ' + p.part + ' (' + p.id + ') ' + money(itemTotal(p)); }).join(' | '),
+    estimated_total: money(grandTotal()),
+    notes      : $('qNotes').value.trim(),
+    botcheck   : false,
+    message    : message
+  };
+
+  fetch('https://api.web3forms.com/submit', {
+    method : 'POST',
+    headers: { 'Content-Type':'application/json', 'Accept':'application/json' },
+    body   : JSON.stringify(payload)
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(d){
+    if(!d.success) throw new Error(d.message || 'Submission failed');
+    $('modalForm').hidden = true;
+    $('modalDone').hidden = false;
+    $('sheet').scrollIntoView({ block:'start' });
+  })
+  .catch(function(err){
+    var fe = $('formErr');
+    fe.textContent = 'We couldn’t send that — ' + err.message +
+                     '. Please try again, or call us at ' + CFG.SHOP_PHONE_TXT + '.';
+    fe.classList.add('show');
+  })
+  .then(function(){
+    btn.disabled = false;
+    btn.textContent = 'Send My Quote Request';
+  });
+});
+
+/* =========================================================================
+   Footer email — assembled at runtime so the address never appears in the
+   raw HTML for scrapers to harvest. Mirrors what the main site does.
+   ========================================================================= */
+[].forEach.call(document.querySelectorAll('.femail'), function(a){
+  var addr = a.getAttribute('data-u') + String.fromCharCode(64) + a.getAttribute('data-d');
+  a.href = 'mail' + 'to:' + addr;
+  a.textContent = addr;
+});
+
+})();
+</script>
+</body>
+</html>
