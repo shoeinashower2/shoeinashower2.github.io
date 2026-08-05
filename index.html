@@ -34,7 +34,9 @@
   --page:#fff;--alt:#f7f8fb;--card:#fff;
   --line:#e4e7ec;--line2:#d0d5dd;
   --text:#101828;--body:#475467;--muted:#667085;
-  --ok:#12b76a;--warn:#b54708;--warnbg:#fffaeb;--warnln:#fec84b;
+  --ok:#12b76a;--ok-bg:#d1fadf;
+  --err:#b42318;--err-bg:#fef3f2;--err-line:#fda29b;
+  --warn:#b54708;--warnbg:#fffaeb;--warnln:#fec84b;
   --rp:30px;--rc:15px;
   font-family:'Bai Jamjuree',Inter,system-ui,-apple-system,Segoe UI,sans-serif;
   background:var(--page);color:var(--text);
@@ -116,8 +118,6 @@ body{margin:0;background:#fff}
 #rmca-quote .btn-primary{background:var(--blue);color:#fff}
 #rmca-quote .btn-primary:hover{background:var(--blue-d)}
 #rmca-quote .btn-primary:disabled{background:#eaecf0;color:#98a2b3;cursor:not-allowed}
-#rmca-quote .btn-red{background:var(--red);color:#fff}
-#rmca-quote .btn-red:hover{background:#e01331}
 #rmca-quote .btn-ghost{background:#fff;color:var(--navy);border:1px solid var(--line2)}
 #rmca-quote .btn-ghost:hover{background:var(--alt);border-color:var(--muted)}
 #rmca-quote .btn-block{width:100%}
@@ -133,9 +133,9 @@ body{margin:0;background:#fff}
 
 /* ---------- notice ---------- */
 #rmca-quote .notice{border:1px solid var(--warnln);background:var(--warnbg);border-radius:var(--rc);padding:22px 24px}
-#rmca-quote .notice.bad{border-color:#fda29b;background:#fef3f2}
+#rmca-quote .notice.bad{border-color:var(--err-line);background:var(--err-bg)}
 #rmca-quote .notice h4{margin:0 0 7px;font-size:18px;font-weight:700;color:var(--warn)}
-#rmca-quote .notice.bad h4{color:#b42318}
+#rmca-quote .notice.bad h4{color:var(--err)}
 #rmca-quote .notice p{margin:0;color:var(--body);font-size:16px}
 #rmca-quote .notice a{color:var(--blue);font-weight:700;text-decoration:none}
 #rmca-quote .notice a:hover{text-decoration:underline}
@@ -238,8 +238,9 @@ body{margin:0;background:#fff}
 #rmca-quote .modal .x:hover{color:var(--navy)}
 #rmca-quote .hp{position:absolute;left:-9999px;opacity:0;height:0;width:0}
 #rmca-quote .done{text-align:center;padding:22px 0}
-#rmca-quote .done .ic{width:66px;height:66px;border-radius:50%;background:#d1fadf;display:grid;place-items:center;margin:0 auto 20px}
-#rmca-quote .formerr{display:none;background:#fef3f2;border:1px solid #fda29b;color:#b42318;border-radius:10px;padding:13px 16px;font-size:15px;margin-bottom:18px}
+#rmca-quote .done .ic{width:66px;height:66px;border-radius:50%;background:var(--ok-bg);display:grid;place-items:center;margin:0 auto 20px}
+#rmca-quote .done .ic svg path{stroke:var(--ok)}
+#rmca-quote .formerr{display:none;background:var(--err-bg);border:1px solid var(--err-line);color:var(--err);border-radius:10px;padding:13px 16px;font-size:15px;margin-bottom:18px}
 #rmca-quote .formerr.show{display:block}
 
 /* ================= FOOTER (matches rockymountaincaraudio.com) ================= */
@@ -257,7 +258,7 @@ body{margin:0;background:#fff}
 #rmca-footer a{color:#e6ebf5;text-decoration:none;transition:color .15s}
 #rmca-footer a:hover{color:var(--red)}
 #rmca-footer .fcontact li{display:flex;align-items:flex-start;gap:11px;color:#e6ebf5}
-#rmca-footer .fcontact svg{flex:0 0 auto;margin-top:5px}
+#rmca-footer .fcontact svg{flex:0 0 auto;margin-top:5px;fill:var(--red)}
 #rmca-footer .fdiv{border-top:1px solid rgba(255,255,255,.22);margin:44px 0 22px}
 #rmca-footer .fcopy{text-align:center;color:#cbd5e0;font-size:15px;margin:0}
 
@@ -289,19 +290,19 @@ body{margin:0;background:#fff}
       <p class="hint">We check your exact dash opening so you only see head units that physically fit.</p>
 
       <div class="grid4">
-        <div class="field" id="f-make">
+        <div class="field">
           <label for="selMake">Make</label>
           <select id="selMake"><option value="">Loading…</option></select>
         </div>
-        <div class="field" id="f-model">
+        <div class="field">
           <label for="selModel">Model</label>
           <select id="selModel" disabled><option value="">Select a make first</option></select>
         </div>
-        <div class="field" id="f-year">
+        <div class="field">
           <label for="selYear">Year</label>
           <select id="selYear" disabled><option value="">Select a model first</option></select>
         </div>
-        <div class="field" id="f-trim">
+        <div class="field">
           <label for="selTrim">Trim / Options</label>
           <select id="selTrim" disabled><option value="">Select a year first</option></select>
         </div>
@@ -317,7 +318,7 @@ body{margin:0;background:#fff}
     <!-- ============ STEP 2 : PRODUCTS ============ -->
     <section id="stepProducts" hidden>
 
-      <div class="veh" id="vehBar">
+      <div class="veh">
         <div>
           <div class="vname" id="vehName">—</div>
           <div class="vmeta" id="vehMeta">—</div>
@@ -414,7 +415,7 @@ body{margin:0;background:#fff}
       <div id="modalDone" hidden>
         <div class="done">
           <div class="ic">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5.5 5.5L20 7" stroke="#12b76a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5.5 5.5L20 7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </div>
           <h3>Quote request sent</h3>
           <p class="hint" style="margin-bottom:24px">We've got your build. Expect a call or email shortly — usually the same day.</p>
@@ -467,15 +468,15 @@ body{margin:0;background:#fff}
           <h4>Services</h4>
           <ul class="fcontact">
             <li>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="#fd253c"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.2.4 2.4.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 013 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.4 0 .7-.2 1l-2.3 2.2z"/></svg>
+              <svg width="15" height="15" viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.2.4 2.4.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 013 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.4 0 .7-.2 1l-2.3 2.2z"/></svg>
               <a href="tel:+19703310170">+1 970-331-0170</a>
             </li>
             <li>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="#fd253c"><path d="M20 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V6a2 2 0 00-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+              <svg width="15" height="15" viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V6a2 2 0 00-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
               <a class="femail" data-u="gavin" data-d="rockymountaincaraudio.com" href="#">email us</a>
             </li>
             <li>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="#fd253c"><path d="M12 2a7 7 0 00-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 00-7-7zm0 9.5A2.5 2.5 0 1112 6.5a2.5 2.5 0 010 5z"/></svg>
+              <svg width="15" height="15" viewBox="0 0 24 24"><path d="M12 2a7 7 0 00-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 00-7-7zm0 9.5A2.5 2.5 0 1112 6.5a2.5 2.5 0 010 5z"/></svg>
               <a href="https://www.google.com/maps/search/?api=1&amp;query=129+N+Frontage+Rd+W%2C+Vail%2C+CO+81657" target="_blank" rel="noopener">129 N Frontage Rd W, Vail, CO 81657, USA</a>
             </li>
           </ul>
@@ -501,6 +502,21 @@ var CFG = {
   FIT_SHEET_ID : '1CAnlFfO_YJhGY1lctvFVkhZtMfoF6YDFFNY-eQSIRQg', // DINP1
   FIT_TAB      : 'DIN fitment',
   FIT_HEADERS  : 1,
+
+  /* ----------------------------------------------------------------------
+     BRAND ON/OFF SWITCHES — the "Makes" tab on DINP1.
+     Column A is the make, column B is a Yes/No dropdown. Set a make to No
+     and it disappears from the site immediately; set it back to Yes and it
+     returns. Nothing here needs editing.
+
+     A make that isn't listed on that tab defaults to ON, so brands added to
+     the fitment data later show up without you having to do anything.
+     If the tab is deleted or renamed the page ignores it and shows every
+     make, rather than going blank.
+     ---------------------------------------------------------------------- */
+  MAKE_TAB     : 'Makes',
+  MAKE_HEADERS : 1,
+  MAKE_COLS    : { make:'A', enabled:'B' },
 
   /* ----------------------------------------------------------------------
      PRODUCT SOURCE
@@ -660,6 +676,61 @@ function gviz(sheetId, tab, headers, tq){
   return p;
 }
 
+/* Reads one switch cell. Returns true/false for anything recognisable as a
+   switch (Yes/No dropdown, checkbox, and the usual spellings), and null for
+   text that clearly isn't a switch at all — which is how we detect that we're
+   reading the wrong column. Blank counts as off, not as junk. */
+function toggleWord(v){
+  if(v === true)  return true;
+  if(v === false) return false;
+  var s = String(v == null ? '' : v).trim().toLowerCase();
+  if(s === '') return false;
+  if(s === 'yes' || s === 'y' || s === 'true'  || s === '1' ||
+     s === 'on'  || s === 'x' || s === 'enabled'  || s === '\u2713') return true;
+  if(s === 'no'  || s === 'n' || s === 'false' || s === '0' ||
+     s === 'off' || s === '-' || s === 'disabled') return false;
+  return null;
+}
+
+/* Reads the Makes tab into { lowercased make -> bool }.
+   Returns null to mean "no usable switch list", in which case every make
+   stays visible. gviz silently falls back to the first tab when a sheet name
+   doesn't exist, so we confirm the values actually look like makes before
+   trusting them — otherwise a renamed tab would hide the entire catalogue. */
+function buildMakeToggles(allMakes, rows){
+  if(!rows || !rows.length) return null;
+
+  var known = {};
+  allMakes.forEach(function(m){ known[String(m).trim().toLowerCase()] = true; });
+
+  var map = {}, named = 0, realNames = 0, explicit = 0, junk = 0;
+
+  rows.forEach(function(r){
+    var name = String(r[0] == null ? '' : r[0]).trim().toLowerCase();
+    if(!name) return;
+    named++;
+    if(known[name]) realNames++;
+
+    var word = toggleWord(r[1]);
+    if(word === null) junk++;
+    else if(String(r[1] == null ? '' : r[1]).trim() !== '') explicit++;
+
+    // A duplicated make with conflicting answers resolves to OFF, so a stray
+    // second row can never quietly switch a brand back on.
+    map[name] = (map[name] === false) ? false : (word === true);
+  });
+
+  /* gviz silently serves the FIRST tab when a sheet name doesn't exist, so
+     before we let this data hide anything we insist it really is a switch
+     list: some names must be real makes, at least one cell must hold an
+     explicit Yes/No, and unrecognisable text must be rare. Otherwise we
+     return null and every make stays visible. */
+  if(!named || !realNames) return null;
+  if(!explicit) return null;
+  if(junk > named * 0.25) return null;
+  return map;
+}
+
 /* Distinct values of one column, with optional WHERE clauses.
    gviz refuses GROUP BY without an aggregate, so we count a column we ignore. */
 function distinct(col, where, orderDesc){
@@ -743,9 +814,37 @@ function showVehErr(msg){
 /* =========================================================================
    STEP 1 — cascading vehicle selects
    ========================================================================= */
-distinct(FIT.MAKE)
-  .then(function(makes){
-    fill(selMake, makes.filter(Boolean), 'Select make');
+/* Both startup queries go out together — the switch list doesn't depend on
+   the make list, so making it wait only delays the first dropdown. */
+Promise.all([
+  distinct(FIT.MAKE),
+  gviz(CFG.FIT_SHEET_ID, CFG.MAKE_TAB, CFG.MAKE_HEADERS,
+       'select ' + CFG.MAKE_COLS.make + ',' + CFG.MAKE_COLS.enabled)
+    .catch(function(){ return null; })   // switch list is optional, never fatal
+])
+  .then(function(res){
+    var all = (res[0] || []).filter(Boolean);
+
+    if(!all.length){
+      lock(selMake, 'Unavailable');
+      showVehErr('We couldn\u2019t load the vehicle list just now. Please call us at ' +
+                 CFG.SHOP_PHONE_TXT + '.');
+      return;
+    }
+
+    var sw = buildMakeToggles(all, res[1]);
+    // Absent from the switch list = on. Only an explicit No hides a make.
+    var list = sw ? all.filter(function(m){
+      return sw[String(m).trim().toLowerCase()] !== false;
+    }) : all;
+
+    if(!list.length){
+      lock(selMake, 'Unavailable');
+      showVehErr('No vehicle makes are switched on right now. Please call us at ' +
+                 CFG.SHOP_PHONE_TXT + ' and we\u2019ll help directly.');
+      return;
+    }
+    fill(selMake, list, 'Select make');
   })
   .catch(function(e){
     lock(selMake, 'Unavailable');
@@ -1077,7 +1176,9 @@ function cardHTML(p){
   h.push('<div class="card' + (sel ? ' sel' : '') + '" data-id="' + esc(p.id) + '" data-cat="' + esc(p.category) + '">');
   h.push('<div class="tick"><svg width="12" height="12" viewBox="0 0 24 24" fill="none">' +
          '<path d="M4 12.5l5.5 5.5L20 7" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>');
-  h.push('<div class="pn">' + esc(p.brand) + '</div>');
+  // Brand sits above the part number. With no part number the brand becomes
+  // the title instead, rather than being printed twice.
+  if(p.part) h.push('<div class="pn">' + esc(p.brand) + '</div>');
   h.push('<div class="nm">' + esc(p.part || p.brand) + '</div>');
   if(p.desc)  h.push('<div class="ds">' + esc(p.desc) + '</div>');
   if(p.notes) h.push('<div class="note">' + esc(p.notes) + '</div>');
@@ -1207,10 +1308,16 @@ function validate(){
 });
 
 /* ---------- submit ---------- */
+/* Disabling the button isn't enough: pressing Enter in a text field submits
+   the form regardless, so a customer could fire several quote emails. */
+var sending = false;
+
 $('quoteForm').addEventListener('submit', function(e){
   e.preventDefault();
+  if(sending) return;
   if(!validate()) return;
 
+  sending = true;
   var btn = $('btnSend');
   btn.disabled = true;
   btn.innerHTML = '<span class="spin"></span> Sending…';
@@ -1287,6 +1394,7 @@ $('quoteForm').addEventListener('submit', function(e){
     fe.classList.add('show');
   })
   .then(function(){
+    sending = false;
     btn.disabled = false;
     btn.textContent = 'Send My Quote Request';
   });
