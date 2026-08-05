@@ -188,6 +188,10 @@ body{margin:0;background:#fff}
 #rmca-quote .card .pn{font-size:13px;letter-spacing:.8px;text-transform:uppercase;color:var(--red);font-weight:600}
 #rmca-quote .card .nm{font-size:19px;font-weight:700;color:var(--navy);padding-right:32px;line-height:1.3}
 #rmca-quote .card .ds{font-size:15px;color:var(--body);flex:1;line-height:1.45}
+#rmca-quote .card .ds-list{margin:0;padding-left:17px;list-style:disc}
+#rmca-quote .card .ds-list li{margin:0 0 4px}
+#rmca-quote .card .ds-list li:last-child{margin-bottom:0}
+#rmca-quote .card .ds-list li::marker{color:var(--red)}
 #rmca-quote .card .note{font-size:14px;color:var(--muted);font-style:italic}
 #rmca-quote .card .flag{
   display:inline-block;font-size:11.5px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;
@@ -563,7 +567,7 @@ var CFG = {
 
   // Heading overrides. Anything not listed is pluralised automatically,
   // so "Backup Camera" renders as "Backup Cameras" with no config.
-  LABELS       : { 'Dashcam':'Dash Cameras', 'Remote Start':'Remote Start' },
+  LABELS       : { 'Dashcam':'Dash & Rearview Cameras', 'Remote Start':'Remote Start' },
 
   // Categories matched against the vehicle's dash opening. Everything else
   // is treated as universal fitment.
@@ -1008,7 +1012,13 @@ function loadProducts(){
           notes    : r[9] || '',
           din      : r[11] == null ? '' : String(r[11]).trim()
         };
-      }).filter(function(p){ return p.id && p.category && p.installed > 0; });
+      }).filter(function(p){
+        if(!p.id || !p.category || !(p.installed > 0)) return false;
+        // Belt and braces: HIDDEN_CATS is already excluded in the query, but
+        // enforce it here too so the setting means the same thing no matter
+        // where the rows came from.
+        return CFG.HIDDEN_CATS.indexOf(p.category) < 0;
+      });
       return S.products;
     });
 }
@@ -1170,6 +1180,21 @@ function renderSection(cat, list){
   return out.join('');
 }
 
+/* A description can be one sentence or a bullet list. Authors split points with
+   a newline (Alt+Enter in Sheets) or a | character; a leading -, * or bullet
+   glyph is stripped so either style works. Two or more parts render as a list.
+   Every part still goes through esc(). */
+function descHTML(s){
+  var parts = String(s).split(/[\n|]+/).map(function(x){
+    return x.replace(/^\s*[-*\u2022\u00b7]\s*/, '').trim();
+  }).filter(Boolean);
+
+  if(parts.length < 2) return '<div class="ds">' + esc(parts[0] || s) + '</div>';
+  return '<ul class="ds ds-list">' + parts.map(function(x){
+    return '<li>' + esc(x) + '</li>';
+  }).join('') + '</ul>';
+}
+
 function cardHTML(p){
   var sel = S.picked[p.category] && S.picked[p.category].id === p.id;
   var h = [];
@@ -1180,7 +1205,7 @@ function cardHTML(p){
   // the title instead, rather than being printed twice.
   if(p.part) h.push('<div class="pn">' + esc(p.brand) + '</div>');
   h.push('<div class="nm">' + esc(p.part || p.brand) + '</div>');
-  if(p.desc)  h.push('<div class="ds">' + esc(p.desc) + '</div>');
+  if(p.desc)  h.push(descHTML(p.desc));
   if(p.notes) h.push('<div class="note">' + esc(p.notes) + '</div>');
   if(p._unverified) h.push('<div><span class="flag">Fitment not confirmed</span></div>');
 
