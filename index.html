@@ -1010,7 +1010,9 @@ function loadProducts(){
           addonCost: Number(r[7]) || 0,
           installed: Number(r[8]) || 0,
           notes    : r[9] || '',
-          din      : r[11] == null ? '' : String(r[11]).trim()
+          /* uppercased defensively; DIN codes are numeric ('1', '2', '12') but this
+             stops a stray letter half-matching if someone ever types one */
+          din      : r[11] == null ? '' : String(r[11]).trim().toUpperCase()
         };
       }).filter(function(p){
         if(!p.id || !p.category || !(p.installed > 0)) return false;
@@ -1064,9 +1066,18 @@ function vehicleIsStandard(){ return S.din === '1' || S.din === '2' || S.din ===
 function headUnitFits(p){
   if(!p.din) return { ok:true, unverified:true };
   var d = p.din;
-  if(S.din === '1') return { ok: d === '1' };
-  if(S.din === '2') return { ok: d === '1' || d === '2' };
-  if(S.din === '3') return { ok: d === '2' };
+  /* '12' = fits BOTH 1 and 2 — a single-DIN chassis that also drops into a double
+     opening with a kit. Sony's XAV range and the Kenwood DMX1058XR are built this
+     way: the screen floats in front of a single-DIN body, so they physically go in
+     either size. Without this, a strict 1-or-2 test hides them from double-only cars.
+
+     Deliberately NUMERIC, not a letter. The PROD_Public mirror is a QUERY(), and
+     QUERY infers one type per column — a text value in a mostly-numeric column is
+     silently returned as null. A letter code ('B') vanished on the way through and
+     every one of these units came out with a blank DIN. Keep this numeric. */
+  if(S.din === '1') return { ok: d === '1' || d === '12' };
+  if(S.din === '2') return { ok: d === '1' || d === '2' || d === '12' };
+  if(S.din === '3') return { ok: d === '2' || d === '12' };
   return { ok:false };
 }
 
