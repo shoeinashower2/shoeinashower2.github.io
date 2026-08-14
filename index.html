@@ -211,6 +211,12 @@ body{margin:0;background:#fff}
   display:inline-block;font-size:11.5px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;
   color:var(--warn);background:var(--warnbg);border:1px solid var(--warnln);border-radius:var(--rp);padding:3px 11px;
 }
+/* Vehicle-specific units: a positive counterpart to .flag. Green, because
+   "built for this exact truck" is a selling point, not a caveat. */
+#rmca-quote .card .exact{
+  display:inline-block;font-size:11.5px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;
+  color:#05683c;background:var(--ok-bg);border:1px solid var(--ok);border-radius:var(--rp);padding:3px 11px;
+}
 #rmca-quote .card .prices{border-top:1px solid var(--line);padding-top:13px;margin-top:2px;font-size:15px}
 #rmca-quote .card .prow{display:flex;justify-content:space-between;gap:12px;color:var(--body);padding:3px 0}
 #rmca-quote .card .prow.total{color:var(--navy);font-size:20px;font-weight:800;padding-top:9px;margin-top:6px;border-top:1px dashed var(--line2)}
@@ -260,25 +266,6 @@ body{margin:0;background:#fff}
 #rmca-quote .done .ic svg path{stroke:var(--ok)}
 #rmca-quote .formerr{display:none;background:var(--err-bg);border:1px solid var(--err-line);color:var(--err);border-radius:10px;padding:13px 16px;font-size:15px;margin-bottom:18px}
 #rmca-quote .formerr.show{display:block}
-
-/* ================= FOOTER (matches rockymountaincaraudio.com) ================= */
-#rmca-footer{background:var(--navy2);color:#fff;font-family:'Bai Jamjuree',Inter,system-ui,sans-serif;padding:64px 0 28px;font-size:16px;line-height:1.6}
-#rmca-footer .fwrap{max-width:1140px;margin:0 auto;padding:0 24px}
-#rmca-footer .fcols{display:grid;grid-template-columns:1.4fr 1fr 1.3fr 1.6fr;gap:40px}
-@media(max-width:940px){#rmca-footer .fcols{grid-template-columns:1fr 1fr;gap:36px}}
-@media(max-width:560px){#rmca-footer .fcols{grid-template-columns:1fr;gap:32px}}
-#rmca-footer .flogo{display:inline-block;background:#fff;border-radius:10px;padding:8px 12px;margin-bottom:18px}
-#rmca-footer .flogo img{display:block;height:70px;width:auto}
-#rmca-footer .ftag{color:#cbd5e0;max-width:280px;margin:0;font-size:15.5px}
-#rmca-footer h4{margin:0 0 18px;font-size:19px;font-weight:700;color:#fff}
-#rmca-footer ul{list-style:none;margin:0;padding:0}
-#rmca-footer li{margin:0 0 11px}
-#rmca-footer a{color:#e6ebf5;text-decoration:none;transition:color .15s}
-#rmca-footer a:hover{color:var(--red)}
-#rmca-footer .fcontact li{display:flex;align-items:flex-start;gap:11px;color:#e6ebf5}
-#rmca-footer .fcontact svg{flex:0 0 auto;margin-top:5px;fill:var(--red)}
-#rmca-footer .fdiv{border-top:1px solid rgba(255,255,255,.22);margin:44px 0 22px}
-#rmca-footer .fcopy{text-align:center;color:#cbd5e0;font-size:15px;margin:0}
 
 </style>
 </head>
@@ -447,66 +434,6 @@ body{margin:0;background:#fff}
   </div>
 
 
-  <!-- ============ SITE FOOTER (mirrors rockymountaincaraudio.com) ============ -->
-  <footer id="rmca-footer">
-    <div class="fwrap">
-      <div class="fcols">
-
-        <div>
-          <a class="flogo" href="https://rockymountaincaraudio.com">
-            <img src="https://images.leadconnectorhq.com/image/f_webp/q_80/r_1200/u_https://assets.cdn.filesafe.space/YW4CXZDmGP1h0ADySZSi/media/79e1414c-a646-4716-955a-c7a98ea7d588.jpeg"
-                 alt="Rocky Mountain Car Audio">
-          </a>
-          <p class="ftag">Colorado's trusted destination for premium car audio, electronics, and lighting installations.</p>
-        </div>
-
-        <div>
-          <h4>Quick Links</h4>
-          <ul>
-            <li><a href="https://rockymountaincaraudio.com">Home</a></li>
-            <li><a href="https://rockymountaincaraudio.com/#section-WHT_FAUkw6">About</a></li>
-            <li><a href="https://rockymountaincaraudio.com/#section-ZxdZfeSeGE">Services</a></li>
-            <li><a href="https://rockymountaincaraudio.com/#section-Us0NeJo_5Z">Reviews</a></li>
-            <li><a href="https://rockymountaincaraudio.com/#section-qXFqcTgNuu">Contact</a></li>
-          </ul>
-        </div>
-
-        <div>
-          <h4>Services</h4>
-          <ul>
-            <li><a href="https://rockymountaincaraudio.com/#section-ZxdZfeSeGE">Upgrade To CarPlay System</a></li>
-            <li><a href="https://rockymountaincaraudio.com/#section-ZxdZfeSeGE">GPS Tracker Installation</a></li>
-            <li><a href="https://rockymountaincaraudio.com/#section-ZxdZfeSeGE">Speaker System Upgrade</a></li>
-            <li><a href="https://rockymountaincaraudio.com/#section-ZxdZfeSeGE">Car Lighting System</a></li>
-            <li><a href="https://rockymountaincaraudio.com/#section-ZxdZfeSeGE">Remote Start</a></li>
-          </ul>
-        </div>
-
-        <div>
-          <h4>Services</h4>
-          <ul class="fcontact">
-            <li>
-              <svg width="15" height="15" viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.2.4 2.4.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 013 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.4 0 .7-.2 1l-2.3 2.2z"/></svg>
-              <a href="tel:+19703310170">+1 970-331-0170</a>
-            </li>
-            <li>
-              <svg width="15" height="15" viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V6a2 2 0 00-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
-              <a class="femail" data-u="gavin" data-d="rockymountaincaraudio.com" href="#">email us</a>
-            </li>
-            <li>
-              <svg width="15" height="15" viewBox="0 0 24 24"><path d="M12 2a7 7 0 00-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 00-7-7zm0 9.5A2.5 2.5 0 1112 6.5a2.5 2.5 0 010 5z"/></svg>
-              <a href="https://www.google.com/maps/search/?api=1&amp;query=129+N+Frontage+Rd+W%2C+Vail%2C+CO+81657" target="_blank" rel="noopener">129 N Frontage Rd W, Vail, CO 81657, USA</a>
-            </li>
-          </ul>
-        </div>
-
-      </div>
-
-      <div class="fdiv"></div>
-      <p class="fcopy">&copy; 2026 Rocky Mountain Car Audio. All rights reserved.</p>
-    </div>
-  </footer>
-
 </div><!-- /#rmca-quote -->
 
 <script>
@@ -566,6 +493,41 @@ var CFG = {
   INFO_TAB     : 'Info',
   INFO_HEADERS : 1,
   INFO_COLS    : { type:'A', name:'B', text:'C' },
+
+  /* ----------------------------------------------------------------------
+     VEHICLE-SPECIFIC FITMENT  (optional)
+     A tab on DINP1 — the same file as the fitment data, NOT the product
+     mirror — listing which exact vehicles a made-for-one-car head unit fits:
+
+        Product ID | Key | Year from | Year to | Trim ID
+
+     "Key" is the first 5 digits of the 11-digit vehicle code: make(2) +
+     model(3). Toyota Tacoma = 60039. It is a formula on that tab, looked up
+     from the Registry, so nobody types it by hand.
+
+     Several vehicles can share one row — separate the keys with commas:
+        HU-000000035 | 60039, 60040, 60002 | 2016 | 2023 |
+     They all inherit that row's year range and trim.
+
+     Years can be written either as the two columns, or as a range in the
+     year_from cell ("2016-2020"), or per vehicle inside the key cell:
+        60039:2016-2020, 60002:2010-2014
+     ":2016+" is open-ended forwards, ":-2015" backwards, and a full 11-digit
+     code pins that single year. A product's entries are OR-ed.
+
+     Trim ID is optional and
+     usually left blank — trim IDs change part-way through a model's life
+     (the Tacoma goes 00 -> 01 in 2005), so pinning one will silently drop
+     the years on the other side of the change.
+
+     Products opt in with DIN = 9 on the Products tab. If this tab is
+     missing, empty or unreachable, those products are HIDDEN rather than
+     shown — the opposite of how blurbs fail, and deliberately so: showing a
+     Tacoma-only radio to a Camry is worse than showing nothing.
+     ---------------------------------------------------------------------- */
+  FITMAP_TAB     : 'Fitment',
+  FITMAP_HEADERS : 1,
+  FITMAP_COLS    : { id:'A', key:'B', yearFrom:'C', yearTo:'D', trim:'E' },
 
   // The private master (PROD_Database) is set to Restricted and its ID is
   // deliberately not written here. Never point this page at it.
@@ -824,6 +786,7 @@ var S = {
   code:'', din:'', dinLabel:'',
   products:null,                            // cached catalog
   info:null,                                // cached category/brand blurbs
+  fitmap:null,                              // cached vehicle-specific fitment map
   picked:{}                                 // category -> product object
 };
 
@@ -991,7 +954,7 @@ btnFind.addEventListener('click', function(){
       S.dinLabel = row[2] || 'Unknown';
       // Blurbs load alongside the catalog, not after it — one round trip, and
       // loadInfo() never rejects, so it can't hold up or break the render.
-      return Promise.all([loadProducts(), loadInfo()]);
+      return Promise.all([loadProducts(), loadInfo(), loadFitmap()]);
     })
     .then(function(){
       renderVehicle();
@@ -1083,6 +1046,123 @@ function loadInfo(){
     .catch(function(){ S.info = empty; return empty; });
 }
 
+/* ---- year parsing -------------------------------------------------------
+   Years may be written as two columns (2016 | 2020) or as one range in the
+   year_from cell ("2016-2020"). Hyphen, en dash, em dash, slash and the word
+   "to" all separate. 0 on either side means open-ended. Reversed ranges are
+   swapped rather than silently matching nothing. */
+function yearsIn(s){ return String(s == null ? '' : s).match(/[0-9]{4}/g) || []; }
+function endsOpenLeft(s){ return /^[^0-9]*[-–—\/]/.test(String(s == null ? '' : s)); }
+function order(a, b){ return (a && b && a > b) ? [b, a] : [a, b]; }
+
+function parseYearCells(from, to){
+  var ys = yearsIn(from);
+  if(ys.length >= 2) return order(Number(ys[0]), Number(ys[1]));   // "2016-2020"
+  var y2 = Number(yearsIn(to)[0]) || 0;
+  if(ys.length === 1){
+    // "-2020" in the from-cell reads as "up to 2020", not "from 2020"
+    if(endsOpenLeft(from) && !y2) return [0, Number(ys[0])];
+    return order(Number(ys[0]), y2);
+  }
+  return [0, y2];
+}
+
+/* Parses one comma-separated entry from the key cell. Accepts:
+     60039                 key only — the row's year columns apply
+     60039:2016-2020       key with its own range
+     60039 2016 to 2020    space and "to" work as well as ":" and "-"
+     60039:2016+           2016 onwards
+     60039:-2015           up to 2015
+     60039002018           a full 11-digit vehicle code = that exact year   */
+function parseFitEntry(text, y1, y2, trim){
+  var s    = String(text == null ? '' : text).trim();
+  var lead = s.match(/^[0-9]+/);
+  if(!lead) return null;
+
+  var d = lead[0], rest = s.slice(d.length), key, a = y1, b = y2;
+
+  if(d.length >= 11){                       // whole code pasted: pin that year
+    key = Number(d.slice(0, 5));
+    a = b = Number(d.slice(7, 11));
+  } else {
+    key = Number(d.slice(0, 5));
+    var ys = yearsIn(rest);
+    if(ys.length >= 2){ a = Number(ys[0]); b = Number(ys[1]); }
+    else if(ys.length === 1){
+      if(endsOpenLeft(rest)){ a = 0; b = Number(ys[0]); }   // ":-2015"
+      else { a = Number(ys[0]); b = 0; }                    // ":2016" / ":2016+"
+    }
+  }
+  if(!key) return null;
+  var o = order(a, b);
+  return { key:key, y1:o[0], y2:o[1], trim:trim };
+}
+
+/* Vehicle-specific fitment map, keyed by Product ID -> [{key,y1,y2,trim}].
+   Fails to an EMPTY map, which hides every DIN 9 product. See CFG.FITMAP_TAB
+   for why this one fails closed while loadInfo() fails open. */
+function loadFitmap(){
+  if(S.fitmap) return Promise.resolve(S.fitmap);
+
+  var C = CFG.FITMAP_COLS;
+  var empty = {};
+
+  return gviz(CFG.FIT_SHEET_ID, CFG.FITMAP_TAB, CFG.FITMAP_HEADERS,
+              'select ' + [C.id, C.key, C.yearFrom, C.yearTo, C.trim].join(','))
+    .then(function(rows){
+      var out = {};
+      rows.forEach(function(r){
+        var id = String(r[0] == null ? '' : r[0]).trim().toUpperCase();
+        if(!id) return;                               // half-filled row: ignore
+        var t  = r[4];
+        var tr = (t == null || String(t).trim() === '') ? null : Number(t);
+        var yr = parseYearCells(r[2], r[3]);          // row-level default range
+
+        /* One row can carry SEVERAL vehicles, comma-separated, and each one
+           may override the row's years:
+              60039, 60040                     both use the year columns
+              60039:2016-2020, 60002:2010-2014 each carries its own range
+           Semicolons and newlines split the same way, so a pasted list does
+           not have to be tidied first. A product's entries are OR-ed. */
+        String(r[1] == null ? '' : r[1]).split(/[,;\n]/).forEach(function(part){
+          var e = parseFitEntry(part, yr[0], yr[1], tr);
+          if(e) (out[id] = out[id] || []).push(e);    // blank/junk entries drop
+        });
+      });
+      S.fitmap = out;
+      return out;
+    })
+    .catch(function(){ S.fitmap = empty; return empty; });
+}
+
+/* Does this product list the customer's exact vehicle?
+   Decodes S.code arithmetically, never by string slicing: make(2) model(3)
+   trim(2) year(4). Compares make+model and year only — trim digits are
+   skipped unless a row pins one, because trim IDs change mid-model. */
+function isVehicleSpecific(p){ return p.din === '9'; }
+
+function vehicleFits(id){
+  var rows = S.fitmap && S.fitmap[String(id).toUpperCase()];
+  if(!rows || !rows.length) return false;             // fail closed
+
+  var digits = String(S.code == null ? '' : S.code).replace(/[^0-9]/g, '');
+  if(digits.length !== 11) return false;
+  var n    = Number(digits);
+  var key  = Math.floor(n / 1e6);                     // make(2)+model(3)
+  var trim = Math.floor(n / 1e4) % 100;
+  var year = n % 1e4;
+
+  for(var i = 0; i < rows.length; i++){
+    var r = rows[i];
+    if(r.key !== key) continue;
+    if(r.y1 && year < r.y1) continue;
+    if(r.y2 && year > r.y2) continue;
+    if(r.trim !== null && r.trim !== trim) continue;
+    return true;
+  }
+  return false;
+}
+
 function catBlurb(cat){ return (S.info && S.info.cat[String(cat).toLowerCase()]) || ''; }
 function brandBlurb(b){ return (S.info && S.info.brand[String(b).toLowerCase()]) || ''; }
 
@@ -1127,6 +1207,10 @@ function vehicleIsStandard(){ return S.din === '1' || S.din === '2' || S.din ===
 function headUnitFits(p){
   if(!p.din) return { ok:true, unverified:true };
   var d = p.din;
+  /* '9' = fitment comes from the Fitment tab, not from dash size. Handled in
+     renderSection(); refuse it here so no other caller can show one by
+     accident, and so an unmapped DIN 9 row can never leak to every vehicle. */
+  if(d === '9') return { ok:false };
   /* '12' = fits BOTH 1 and 2 — a single-DIN chassis that also drops into a double
      opening with a kit. Sony's XAV range and the Kenwood DMX1058XR are built this
      way: the screen floats in front of a single-DIN body, so they physically go in
@@ -1187,15 +1271,35 @@ function renderSection(cat, list){
   var items = list.slice();
   var blocked = false;
 
+  var nonstd = false;
+
   if(isHU){
+    /* Vehicle-specific units (DIN 9) are matched against the Fitment tab and
+       are judged separately from dash size. They matter MOST on the cars the
+       size test gives up on — a nonstandard or no-kit-available dash is
+       exactly where a made-for-this-truck unit is the answer. So an exact
+       match still shows even when vehicleIsStandard() is false. */
+    /* S.products is cached across "Change vehicle", so these per-vehicle flags
+       are stale by definition on a second run. Clear before recomputing, or a
+       badge earned by the previous car survives onto this one. */
+    items.forEach(function(p){ p._exact = false; p._unverified = false; });
+
+    var exact = items.filter(function(p){
+      return isVehicleSpecific(p) && vehicleFits(p.id);
+    });
+    exact.forEach(function(p){ p._exact = true; });
+
     if(!vehicleIsStandard()){
-      blocked = true;
+      nonstd  = true;
+      items   = exact;
+      blocked = !items.length;
     } else {
-      items = items.filter(function(p){
+      items = exact.concat(items.filter(function(p){
+        if(isVehicleSpecific(p)) return false;         // already judged above
         var f = headUnitFits(p);
         p._unverified = !!f.unverified;
         return f.ok;
-      });
+      }));
     }
   }
 
@@ -1224,6 +1328,14 @@ function renderSection(cat, list){
     return out.join('');
   }
 
+  /* Nonstandard dash, but we do have a made-for-this-vehicle unit: say so
+     rather than hiding the caveat, then show the match underneath it. */
+  if(nonstd && items.length){
+    var nn = dinNotice();
+    out.push('<div class="' + nn.cls + '"><h4>' + nn.h + '</h4><p>' + nn.p +
+             ' The option below is built specifically for your vehicle, so it sidesteps that.</p></div>');
+  }
+
   if(!items.length){
     var msg = (isHU && list.length)
       ? 'None of the ' + esc(label).toLowerCase() + ' we currently stock fit this dash (' +
@@ -1239,13 +1351,16 @@ function renderSection(cat, list){
   items.forEach(function(p){ (brands[p.brand] = brands[p.brand] || []).push(p); });
   var names = Object.keys(brands).sort(function(a,b){ return a.localeCompare(b); });
 
-  names.forEach(function(b, i){
+  names.forEach(function(b){
     var ps = brands[b].sort(function(x,y){ return y.msrp - x.msrp; });
     var lo = Math.min.apply(null, ps.map(itemTotal));
     var hi = Math.max.apply(null, ps.map(itemTotal));
     var range = (lo === hi) ? money0(lo) : money0(lo) + ' – ' + money0(hi);
 
-    out.push('<details class="brand" data-cat="' + esc(cat) + '"' + (i === 0 ? ' open' : '') + '>');
+    /* Every brand starts collapsed on purpose. Auto-opening the first one made
+       customers read that brand and skim past the others — an open panel reads
+       as "the recommendation". Let them choose what to expand. */
+    out.push('<details class="brand" data-cat="' + esc(cat) + '">');
     out.push('<summary><span style="display:flex;align-items:center;gap:9px">' +
              '<span class="picked-dot"></span>' + esc(b) + '</span>' +
              '<span class="right"><span>' + ps.length + ' model' + (ps.length === 1 ? '' : 's') +
@@ -1288,6 +1403,8 @@ function cardHTML(p){
   if(p.desc)  h.push(descHTML(p.desc));
   if(p.notes) h.push('<div class="note">' + esc(p.notes) + '</div>');
   if(p._unverified) h.push('<div><span class="flag">Fitment not confirmed</span></div>');
+  if(p._exact) h.push('<div><span class="exact">Made for your ' +
+                      esc(S.year + ' ' + S.make + ' ' + S.model) + '</span></div>');
 
   h.push('<div class="prices">');
   h.push('<div class="prow"><span>Product + installation</span><span>' + money(p.installed) + '</span></div>');
@@ -1503,16 +1620,6 @@ $('quoteForm').addEventListener('submit', function(e){
     btn.disabled = false;
     btn.textContent = 'Send My Quote Request';
   });
-});
-
-/* =========================================================================
-   Footer email — assembled at runtime so the address never appears in the
-   raw HTML for scrapers to harvest. Mirrors what the main site does.
-   ========================================================================= */
-[].forEach.call(document.querySelectorAll('.femail'), function(a){
-  var addr = a.getAttribute('data-u') + String.fromCharCode(64) + a.getAttribute('data-d');
-  a.href = 'mail' + 'to:' + addr;
-  a.textContent = addr;
 });
 
 })();
