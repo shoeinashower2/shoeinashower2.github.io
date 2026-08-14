@@ -18,10 +18,12 @@
 
      Both sheets must stay shared as "Anyone with the link -> Viewer".
 
-     NEVER LEAVES THE SERVER: the page only ever requests columns
-     A,B,C,D,E,G,P,Q,R,S,T,U from the Products tab. "Our Cost" (col F) and the
-     Add-On ID columns (K-O) are never fetched, so they cannot appear in the
-     browser even in devtools. The Wiring category is filtered out server-side.
+     NEVER LEAVES THE SERVER: the page reads the PUBLIC MIRROR, which physically
+     does not contain the private data. The master's "Our Cost", labour
+     breakdown and Add-On ID columns are dropped by the mirror's QUERY and never
+     reach this page at all — absent, not hidden. Wiring is filtered server-side.
+     NB the column letters in PROD_COLS refer to the MIRROR's layout, never the
+     master's: the mirror's own column F is MSRP, not Our Cost.
      ========================================================================== -->
 
 <style>
@@ -29,7 +31,7 @@
 
 #rmca-quote *,#rmca-quote *::before,#rmca-quote *::after{box-sizing:border-box}
 #rmca-quote{
-  --navy:#05184b;--navy2:#091741;--blue:#062d97;--blue-d:#041d6b;
+  --navy:#05184b;--blue:#062d97;--blue-d:#041d6b;
   --red:#fd253c;--pill:#fbe3dd;
   --page:#fff;--alt:#f7f8fb;--card:#fff;
   --line:#e4e7ec;--line2:#d0d5dd;
@@ -213,6 +215,13 @@ body{margin:0;background:#fff}
 }
 /* Vehicle-specific units: a positive counterpart to .flag. Green, because
    "built for this exact truck" is a selling point, not a caveat. */
+#rmca-quote .card .badges{display:flex;flex-wrap:wrap;gap:7px}
+/* Authorised dealer — brand-level, so it uses the brand pill styling rather
+   than the green of the fitment badge. Two different claims, two looks. */
+#rmca-quote .card .auth{
+  display:inline-block;font-size:11.5px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;
+  color:var(--red);background:var(--pill);border-radius:var(--rp);padding:3px 11px;
+}
 #rmca-quote .card .exact{
   display:inline-block;font-size:11.5px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;
   color:#05683c;background:var(--ok-bg);border:1px solid var(--ok);border-radius:var(--rp);padding:3px 11px;
@@ -220,6 +229,46 @@ body{margin:0;background:#fff}
 #rmca-quote .card .prices{border-top:1px solid var(--line);padding-top:13px;margin-top:2px;font-size:15px}
 #rmca-quote .card .prow{display:flex;justify-content:space-between;gap:12px;color:var(--body);padding:3px 0}
 #rmca-quote .card .prow.total{color:var(--navy);font-size:20px;font-weight:800;padding-top:9px;margin-top:6px;border-top:1px dashed var(--line2)}
+
+/* ---------- printable quote ----------
+   Hidden on screen. The print rules below hide the whole app and show only
+   this, so "Save as PDF" from the browser dialog produces a clean one-pager.
+   Scoped like everything else, since this is injected into someone else's DOM. */
+#rmca-quote #rmca-print{display:none}
+
+@media print{
+  /* hide the app, and anything the host page wrapped around it */
+  #rmca-quote > *{display:none !important}
+  #rmca-quote #rmca-print{display:block !important}
+  #rmca-quote{background:#fff;color:#000;font-size:12pt}
+
+  #rmca-quote .pq-head{display:flex;justify-content:space-between;align-items:flex-start;
+    border-bottom:2px solid var(--navy);padding-bottom:10pt;margin-bottom:14pt}
+  #rmca-quote .pq-shop{font-size:17pt;font-weight:800;color:var(--navy)}
+  #rmca-quote .pq-sub{font-size:10pt;color:var(--body);margin-top:2pt}
+  #rmca-quote .pq-title{font-size:15pt;font-weight:700;color:var(--navy)}
+
+  #rmca-quote .pq-meta{display:flex;flex-wrap:wrap;gap:10pt 26pt;margin-bottom:14pt;font-size:10.5pt}
+  #rmca-quote .pq-meta div{display:flex;flex-direction:column}
+  #rmca-quote .pq-meta b{font-size:8.5pt;text-transform:uppercase;letter-spacing:.5pt;color:var(--muted)}
+
+  #rmca-quote .pq-items{width:100%;border-collapse:collapse;font-size:10.5pt}
+  #rmca-quote .pq-items th{text-align:left;border-bottom:1px solid var(--line2);
+    padding:5pt 6pt;font-size:8.5pt;text-transform:uppercase;letter-spacing:.5pt;color:var(--muted)}
+  #rmca-quote .pq-items td{padding:7pt 6pt;border-bottom:1px solid var(--line);vertical-align:top}
+  #rmca-quote .pq-items .r{text-align:right;white-space:nowrap}
+  #rmca-quote .pq-items .pq-nm{font-weight:700}
+  #rmca-quote .pq-items .pq-ds{color:var(--body);font-size:9.5pt}
+  #rmca-quote .pq-items tr{page-break-inside:avoid}
+
+  #rmca-quote .pq-total{display:flex;justify-content:space-between;align-items:baseline;
+    margin-top:12pt;padding-top:9pt;border-top:2px solid var(--navy);
+    font-size:15pt;font-weight:800;color:var(--navy)}
+  #rmca-quote .pq-foot{margin-top:18pt;font-size:9.5pt;color:var(--body);line-height:1.45}
+  #rmca-quote .pq-foot p{margin:0 0 4pt}
+
+  @page{margin:14mm}
+}
 
 /* ---------- states ---------- */
 #rmca-quote .empty{color:var(--muted);font-size:16px;padding:28px;text-align:center;border:1px dashed var(--line2);border-radius:var(--rc);background:#fff}
@@ -423,9 +472,11 @@ body{margin:0;background:#fff}
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5.5 5.5L20 7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </div>
           <h3>Quote request sent</h3>
-          <p class="hint" style="margin-bottom:24px">We've got your build. Expect a call or email shortly — usually the same day.</p>
-          <a class="btn btn-primary" href="tel:+19703310170">Or Call Us Now</a>
-          <div style="margin-top:14px">
+          <p class="hint" style="margin-bottom:24px">We've got your build. Expect a call or email shortly — usually the same day. Want a slot in the diary now? Book it below.</p>
+          <a class="btn btn-primary" id="btnBook" target="_blank" rel="noopener">Book My Install →</a>
+          <div style="margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+            <button class="btn btn-ghost" id="btnPrint">Save My Quote as a PDF</button>
+            <a class="btn btn-ghost" href="tel:+19703310170">Call Us</a>
             <button class="btn btn-ghost" id="btnDone">Close</button>
           </div>
         </div>
@@ -433,6 +484,37 @@ body{margin:0;background:#fff}
     </div>
   </div>
 
+  <!-- ============ PRINTABLE QUOTE ============================================
+       Hidden on screen, and the ONLY thing that prints. Filled in by
+       buildPrintable() from what the customer already selected, so it can
+       never disagree with the figures they were shown.
+       ====================================================================== -->
+  <div id="rmca-print" aria-hidden="true">
+    <div class="pq-head">
+      <div>
+        <div class="pq-shop">Rocky Mountain Car Audio</div>
+        <div class="pq-sub">129 N Frontage Rd W, Vail CO &nbsp;|&nbsp; (970) 331-0170</div>
+      </div>
+      <div class="pq-title">Estimate</div>
+    </div>
+    <div class="pq-meta">
+      <div><b>Vehicle</b><span id="pqVehicle"></span></div>
+      <div><b>Prepared for</b><span id="pqName"></span></div>
+      <div><b>Date</b><span id="pqDate"></span></div>
+      <div><b>Reference</b><span id="pqRef"></span></div>
+    </div>
+    <table class="pq-items">
+      <thead><tr><th>Item</th><th>What it is</th><th class="r">Price</th></tr></thead>
+      <tbody id="pqRows"></tbody>
+    </table>
+    <div class="pq-total"><span>Estimate</span><span id="pqTotal"></span></div>
+    <div class="pq-foot">
+      <p>This estimate includes the unit, professional installation and the vehicle-specific parts your car needs.</p>
+      <p>It does not include sales tax or the shop supplies fee, and does not include any adjustment we agree later.</p>
+      <p>Fitment is based on the vehicle above. If anything about your car differs we will confirm before ordering.</p>
+      <p><b>Ready to book? <span id="pqBook"></span> &nbsp;·&nbsp; Questions? Call (970) 331-0170.</b></p>
+    </div>
+  </div>
 
 </div><!-- /#rmca-quote -->
 
@@ -529,6 +611,19 @@ var CFG = {
   FITMAP_HEADERS : 1,
   FITMAP_COLS    : { id:'A', key:'B', yearFrom:'C', yearTo:'D', trim:'E' },
 
+  /* ----------------------------------------------------------------------
+     AUTHORISED DEALER BADGE
+     Brands we are an authorised supplier for. Every product of a listed
+     brand gets an "Authorised dealer" badge on its card. Match is
+     case-insensitive but spelling-sensitive — it must equal the Brand value
+     on the Products tab exactly, the same rule the description blurbs use.
+
+     This lives here rather than in the sheet because it is a fact about the
+     shop, not about a product, and it changes about once a year. Adding a
+     brand is a one-line edit plus a redeploy.
+     ---------------------------------------------------------------------- */
+  AUTHORISED   : ['Hamilton'],
+
   // The private master (PROD_Database) is set to Restricted and its ID is
   // deliberately not written here. Never point this page at it.
 
@@ -536,6 +631,12 @@ var CFG = {
 
   SHOP_PHONE   : '+19703310170',
   SHOP_PHONE_TXT:'(970) 331-0170',
+
+  /* Where "Book My Install" goes, and what gets printed on the PDF. Opens in a
+     new tab on purpose so the customer does not lose the quote they just built.
+     BOOKING_TXT is the bare form for print — a PDF cannot be clicked. */
+  BOOKING_URL  : 'https://rockymountaincaraudio.com/booking',
+  BOOKING_TXT  : 'rockymountaincaraudio.com/booking',
 
   /* ----------------------------------------------------------------------
      ADDING A NEW CATEGORY (e.g. "Backup Camera")
@@ -1055,7 +1156,18 @@ function yearsIn(s){ return String(s == null ? '' : s).match(/[0-9]{4}/g) || [];
 function endsOpenLeft(s){ return /^[^0-9]*[-–—\/]/.test(String(s == null ? '' : s)); }
 function order(a, b){ return (a && b && a > b) ? [b, a] : [a, b]; }
 
+/* Returns null when a cell holds something that is not a usable year. A typo
+   like "216" must NOT collapse to "no constraint" — that would quietly widen a
+   2016-2020 row to every year ever, and this feature fails closed everywhere
+   else. A blank cell is still legitimately open-ended. */
+function badYearCell(s){
+  var v = String(s == null ? '' : s).trim();
+  return v !== '' && yearsIn(v).length === 0;
+}
+
 function parseYearCells(from, to){
+  if(badYearCell(from) || badYearCell(to)) return null;
+
   var ys = yearsIn(from);
   if(ys.length >= 2) return order(Number(ys[0]), Number(ys[1]));   // "2016-2020"
   var y2 = Number(yearsIn(to)[0]) || 0;
@@ -1081,19 +1193,27 @@ function parseFitEntry(text, y1, y2, trim){
 
   var d = lead[0], rest = s.slice(d.length), key, a = y1, b = y2;
 
-  if(d.length >= 11){                       // whole code pasted: pin that year
+  /* The key is make(2)+model(3) = EXACTLY 5 digits, or a whole 11-digit vehicle
+     code. Any other length is a typo and must be rejected, not guessed at:
+     "600390" would otherwise slice to 60039 and silently match the wrong
+     vehicle, and "6003" would silently match nothing for ever. */
+  if(d.length === 11){                      // whole code pasted: pin that year
     key = Number(d.slice(0, 5));
     a = b = Number(d.slice(7, 11));
-  } else {
-    key = Number(d.slice(0, 5));
+  } else if(d.length === 5){
+    key = Number(d);
+    if(badYearCell(rest)) return null;      // "60039:216" — a broken year
     var ys = yearsIn(rest);
     if(ys.length >= 2){ a = Number(ys[0]); b = Number(ys[1]); }
     else if(ys.length === 1){
       if(endsOpenLeft(rest)){ a = 0; b = Number(ys[0]); }   // ":-2015"
       else { a = Number(ys[0]); b = 0; }                    // ":2016" / ":2016+"
     }
+  } else {
+    return null;                            // wrong length: drop, never guess
   }
   if(!key) return null;
+  if(trim !== null && !isFinite(trim)) return null;   // "SR5" -> NaN, never matches
   var o = order(a, b);
   return { key:key, y1:o[0], y2:o[1], trim:trim };
 }
@@ -1117,6 +1237,7 @@ function loadFitmap(){
         var t  = r[4];
         var tr = (t == null || String(t).trim() === '') ? null : Number(t);
         var yr = parseYearCells(r[2], r[3]);          // row-level default range
+        if(!yr) return;                               // unusable years: drop the row
 
         /* One row can carry SEVERAL vehicles, comma-separated, and each one
            may override the row's years:
@@ -1132,7 +1253,11 @@ function loadFitmap(){
       S.fitmap = out;
       return out;
     })
-    .catch(function(){ S.fitmap = empty; return empty; });
+    /* Deliberately does NOT cache the failure. Caching {} would pin every
+       DIN 9 product hidden for the whole session, including after "Change
+       vehicle", with only a reload to recover — gviz already drops failed
+       responses from its own cache, so the next attempt can succeed. */
+    .catch(function(){ return empty; });
 }
 
 /* Does this product list the customer's exact vehicle?
@@ -1140,6 +1265,15 @@ function loadFitmap(){
    trim(2) year(4). Compares make+model and year only — trim digits are
    skipped unless a row pins one, because trim IDs change mid-model. */
 function isVehicleSpecific(p){ return p.din === '9'; }
+
+/* Are we an authorised dealer for this brand? CFG.AUTHORISED, case-insensitive. */
+function isAuthorised(brand){
+  var b = String(brand == null ? '' : brand).trim().toLowerCase();
+  if(!b) return false;
+  return (CFG.AUTHORISED || []).some(function(x){
+    return String(x).trim().toLowerCase() === b;
+  });
+}
 
 function vehicleFits(id){
   var rows = S.fitmap && S.fitmap[String(id).toUpperCase()];
@@ -1273,34 +1407,40 @@ function renderSection(cat, list){
 
   var nonstd = false;
 
+  /* S.products is cached across "Change vehicle", so these per-vehicle flags
+     are stale by definition on a second run. Clear before recomputing, or a
+     badge earned by the previous car survives onto this one. */
+  items.forEach(function(p){ p._exact = false; p._unverified = false; });
+
+  /* Vehicle-specific units (DIN 9) are judged against the Fitment tab in EVERY
+     category, not just the DIN-filtered ones. A vehicle-specific remote start
+     or camera mount is just as wrong on the wrong car as a head unit is, and
+     this feature has to fail closed everywhere or it fails closed nowhere. */
+  var exact = items.filter(function(p){
+    return isVehicleSpecific(p) && vehicleFits(p.id);
+  });
+  exact.forEach(function(p){ p._exact = true; });
+
+  var rest = items.filter(function(p){ return !isVehicleSpecific(p); });
+
   if(isHU){
-    /* Vehicle-specific units (DIN 9) are matched against the Fitment tab and
-       are judged separately from dash size. They matter MOST on the cars the
-       size test gives up on — a nonstandard or no-kit-available dash is
-       exactly where a made-for-this-truck unit is the answer. So an exact
-       match still shows even when vehicleIsStandard() is false. */
-    /* S.products is cached across "Change vehicle", so these per-vehicle flags
-       are stale by definition on a second run. Clear before recomputing, or a
-       badge earned by the previous car survives onto this one. */
-    items.forEach(function(p){ p._exact = false; p._unverified = false; });
-
-    var exact = items.filter(function(p){
-      return isVehicleSpecific(p) && vehicleFits(p.id);
-    });
-    exact.forEach(function(p){ p._exact = true; });
-
+    /* Exact matches matter MOST on the cars the size test gives up on — a
+       nonstandard or no-kit-available dash is exactly where a made-for-this-
+       vehicle unit is the answer. So they still show when vehicleIsStandard()
+       is false, which would otherwise block the whole section. */
     if(!vehicleIsStandard()){
       nonstd  = true;
       items   = exact;
       blocked = !items.length;
     } else {
-      items = exact.concat(items.filter(function(p){
-        if(isVehicleSpecific(p)) return false;         // already judged above
+      items = exact.concat(rest.filter(function(p){
         var f = headUnitFits(p);
         p._unverified = !!f.unverified;
         return f.ok;
       }));
     }
+  } else {
+    items = exact.concat(rest);       // unmatched DIN 9 rows drop out here
   }
 
   var label = sectionLabel(cat);
@@ -1346,10 +1486,23 @@ function renderSection(cat, list){
     return out.join('');
   }
 
-  // group by brand, brands A-Z, products MSRP high -> low
+  /* Group by brand. Products inside a brand sort MSRP high -> low.
+     Brands sort A-Z, EXCEPT that a brand holding a made-for-this-vehicle unit
+     is floated to the top: it is the strongest thing we can offer this
+     customer, so it should not be buried at whatever letter it happens to
+     start with. Ties (two vehicle-specific brands) fall back to A-Z.
+     Note this is a property of the match, not a hard-coded brand name. */
   var brands = {};
   items.forEach(function(p){ (brands[p.brand] = brands[p.brand] || []).push(p); });
-  var names = Object.keys(brands).sort(function(a,b){ return a.localeCompare(b); });
+
+  function hasExact(name){
+    return brands[name].some(function(p){ return p._exact; });
+  }
+  var names = Object.keys(brands).sort(function(a,b){
+    var ea = hasExact(a), eb = hasExact(b);
+    if(ea !== eb) return ea ? -1 : 1;
+    return a.localeCompare(b);
+  });
 
   names.forEach(function(b){
     var ps = brands[b].sort(function(x,y){ return y.msrp - x.msrp; });
@@ -1403,8 +1556,13 @@ function cardHTML(p){
   if(p.desc)  h.push(descHTML(p.desc));
   if(p.notes) h.push('<div class="note">' + esc(p.notes) + '</div>');
   if(p._unverified) h.push('<div><span class="flag">Fitment not confirmed</span></div>');
-  if(p._exact) h.push('<div><span class="exact">Made for your ' +
-                      esc(S.year + ' ' + S.make + ' ' + S.model) + '</span></div>');
+  if(p._exact || isAuthorised(p.brand)){
+    h.push('<div class="badges">');
+    if(p._exact) h.push('<span class="exact">Made for your ' +
+                        esc(S.year + ' ' + S.make + ' ' + S.model) + '</span>');
+    if(isAuthorised(p.brand)) h.push('<span class="auth">Authorised dealer</span>');
+    h.push('</div>');
+  }
 
   h.push('<div class="prices">');
   h.push('<div class="prow"><span>Product + installation</span><span>' + money(p.installed) + '</span></div>');
@@ -1475,6 +1633,32 @@ $('btnChange').addEventListener('click', function(){
    ========================================================================= */
 var modal = $('modal');
 
+/* Build the print-only quote sheet. Called at submit, so it always reflects
+   exactly what was sent. Nothing here is fetched — it reuses objects already
+   in memory — so it cannot fail or lag behind the screen. */
+function buildPrintable(items, vehicleStr, quoteCode){
+  var d = new Date();
+  var name = ($('qFirst').value.trim() + ' ' + $('qLast').value.trim()).replace(/\s+/g, ' ').trim();
+
+  $('pqVehicle').textContent = vehicleStr;
+  $('pqName').textContent    = name || '—';
+  $('pqDate').textContent    = d.getFullYear() + '-' +
+                               ('0' + (d.getMonth() + 1)).slice(-2) + '-' +
+                               ('0' + d.getDate()).slice(-2);
+  $('pqRef').textContent     = quoteCode;
+
+  var rows = items.map(function(p){
+    return '<tr>' +
+      '<td><div class="pq-nm">' + esc(p.brand) + ' ' + esc(p.part) + '</div>' +
+      '<div class="pq-ds">' + esc(p.category) + '</div></td>' +
+      '<td class="pq-ds">' + esc(String(p.desc || '').split('|')[0].trim()) + '</td>' +
+      '<td class="r">' + money(itemTotal(p)) + '</td></tr>';
+  }).join('');
+
+  $('pqRows').innerHTML = rows;
+  $('pqTotal').textContent = money(grandTotal());
+}
+
 function openModal(){
   var items = selectedList();
   if(!items.length) return;
@@ -1507,6 +1691,15 @@ function closeModal(){
 $('btnQuote').addEventListener('click', openModal);
 $('btnClose').addEventListener('click', closeModal);
 $('btnDone').addEventListener('click', closeModal);
+
+/* Save as PDF = the browser's own print dialog. No library, no external asset,
+   nothing for GHL to strip, and it is the one route that works on iPhone. */
+$('btnPrint').addEventListener('click', function(){ window.print(); });
+
+/* Booking link comes from CFG so there is one place to change it, and the PDF
+   carries the plain address because paper cannot be clicked. */
+$('btnBook').href = CFG.BOOKING_URL;
+$('pqBook').textContent = CFG.BOOKING_TXT;
 modal.addEventListener('click', function(e){ if(e.target === modal) closeModal(); });
 document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && modal.classList.contains('show')) closeModal(); });
 
@@ -1555,6 +1748,17 @@ $('quoteForm').addEventListener('submit', function(e){
 
   var vehicleStr = S.year + ' ' + S.make + ' ' + S.model + (S.trim ? ' (' + S.trim + ')' : '');
 
+  /* One-line paste code for the Quote Builder tab in the master sheet, e.g.
+       RMCA-37013002018-31.6
+     = the 11-digit vehicle code, then each product's ID number, dot separated.
+     The number alone is enough: a Product ID lives at its number plus 3 on the
+     Products tab, so INDEX(Products!A:A, n+3) recovers the whole ID including
+     its prefix. No prefix letters here on purpose - shorter, nothing to mistype. */
+  var quoteCode = 'RMCA-' + (S.code || '0') + '-' +
+    items.map(function(p){
+      return String(Number(String(p.id).replace(/^[A-Za-z]+-/, '')) || 0);
+    }).join('.');
+
   var message =
     'NEW QUOTE REQUEST — Auto Quoting System\n' +
     '========================================\n\n' +
@@ -1574,7 +1778,14 @@ $('quoteForm').addEventListener('submit', function(e){
     '(quoted before tax, shop supplies and any negotiated adjustment)\n' +
     '----------------------------------------\n\n' +
     'CUSTOMER NOTES\n' +
-    '  ' + ($('qNotes').value.trim() || '(none)') + '\n';
+    '  ' + ($('qNotes').value.trim() || '(none)') + '\n\n' +
+    'QUOTE CODE (paste into the Quote Builder tab)\n' +
+    '  ' + quoteCode + '\n';
+
+  /* Fill the printable sheet from the same objects the customer was just
+     shown, so the PDF can never disagree with the screen. Everything
+     sheet-sourced still goes through esc(). */
+  buildPrintable(items, vehicleStr, quoteCode);
 
   var payload = {
     access_key : CFG.WEB3FORMS_KEY,
@@ -1592,6 +1803,7 @@ $('quoteForm').addEventListener('submit', function(e){
     din_label  : S.dinLabel,
     items      : items.map(function(p){ return p.category + ': ' + p.brand + ' ' + p.part + ' (' + p.id + ') ' + money(itemTotal(p)); }).join(' | '),
     estimated_total: money(grandTotal()),
+    quote_code : quoteCode,
     notes      : $('qNotes').value.trim(),
     botcheck   : false,
     message    : message
