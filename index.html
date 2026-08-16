@@ -36,7 +36,7 @@
   --page:#fff;--alt:#f7f8fb;--card:#fff;
   --line:#e4e7ec;--line2:#d0d5dd;
   --text:#101828;--body:#475467;--muted:#667085;
-  --ok:#12b76a;--ok-bg:#d1fadf;
+  --ok:#12b76a;--ok-bg:#d1fadf;--ok-line:#6ce9a6;--ok-dk:#05603a;
   --err:#b42318;--err-bg:#fef3f2;--err-line:#fda29b;
   --warn:#b54708;--warnbg:#fffaeb;--warnln:#fec84b;
   --rp:30px;--rc:15px;
@@ -142,8 +142,14 @@ body{margin:0;background:#fff}
 /* ---------- notice ---------- */
 #rmca-quote .notice{border:1px solid var(--warnln);background:var(--warnbg);border-radius:var(--rc);padding:22px 24px}
 #rmca-quote .notice.bad{border-color:var(--err-line);background:var(--err-bg)}
+/* The happy variant. Shown when the vehicle is off the standard-dash map but we
+   DO have a made-for-this-car unit. That is good news, not a warning — it used
+   to render in the red "no fitment data" style directly above the very product
+   that fitted, which read as a contradiction. Green, and worded as a win. */
+#rmca-quote .notice.good{border-color:var(--ok-line);background:var(--ok-bg)}
 #rmca-quote .notice h4{margin:0 0 7px;font-size:18px;font-weight:700;color:var(--warn)}
 #rmca-quote .notice.bad h4{color:var(--err)}
+#rmca-quote .notice.good h4{color:var(--ok-dk)}
 #rmca-quote .notice p{margin:0;color:var(--body);font-size:16px}
 #rmca-quote .notice a{color:var(--blue);font-weight:700;text-decoration:none}
 #rmca-quote .notice a:hover{text-decoration:underline}
@@ -229,6 +235,7 @@ body{margin:0;background:#fff}
 #rmca-quote .card .prices{border-top:1px solid var(--line);padding-top:13px;margin-top:2px;font-size:15px}
 #rmca-quote .card .prow{display:flex;justify-content:space-between;gap:12px;color:var(--body);padding:3px 0}
 #rmca-quote .card .prow.total{color:var(--navy);font-size:20px;font-weight:800;padding-top:9px;margin-top:6px;border-top:1px dashed var(--line2)}
+#rmca-quote .card .prow.total small{font-size:12px;font-weight:600;color:var(--muted);margin-left:6px}
 
 /* ---------- printable quote ----------
    Hidden on screen. The print rules below hide the whole app and show only
@@ -261,8 +268,13 @@ body{margin:0;background:#fff}
   #rmca-quote .pq-items .pq-ds{color:var(--body);font-size:9.5pt}
   #rmca-quote .pq-items tr{page-break-inside:avoid}
 
+  /* Subtotal block. Right-aligned to roughly half the page so the figures sit
+     under the price column rather than stranded on the left margin. */
+  #rmca-quote .pq-sums{margin:10pt 0 0 auto;width:58%}
+  #rmca-quote .pq-srow{display:flex;justify-content:space-between;gap:14pt;
+    font-size:10.5pt;color:var(--body);padding:3pt 0}
   #rmca-quote .pq-total{display:flex;justify-content:space-between;align-items:baseline;
-    margin-top:12pt;padding-top:9pt;border-top:2px solid var(--navy);
+    margin-top:8pt;padding-top:9pt;border-top:2px solid var(--navy);
     font-size:15pt;font-weight:800;color:var(--navy)}
   #rmca-quote .pq-foot{margin-top:18pt;font-size:9.5pt;color:var(--body);line-height:1.45}
   #rmca-quote .pq-foot p{margin:0 0 4pt}
@@ -290,6 +302,21 @@ body{margin:0;background:#fff}
 #rmca-quote .barpad{height:98px}
 
 /* ---------- disclaimer ---------- */
+/* "We sell more than this" call-out. Blue rather than amber or red: nothing is
+   wrong here, there is simply more to buy. Same red accent as the brand dots so
+   the phone link reads as a call to action, not a warning. */
+#rmca-quote .callout{display:flex;gap:16px;align-items:flex-start;
+  border:1px solid var(--line2);background:var(--alt);border-radius:var(--rc);
+  padding:22px 24px;margin-top:26px}
+#rmca-quote .callout-ic{flex:0 0 42px;height:42px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--pill);color:var(--red)}
+#rmca-quote .callout h4{margin:0 0 5px;font-size:18px;font-weight:700;color:var(--navy)}
+#rmca-quote .callout p{margin:0 0 9px;color:var(--body);font-size:15.5px}
+#rmca-quote .callout a{color:var(--blue);font-weight:700;text-decoration:none;font-size:15.5px}
+#rmca-quote .callout a:hover{text-decoration:underline}
+@media(max-width:560px){#rmca-quote .callout{gap:13px;padding:19px 18px}}
+
 #rmca-quote .disc{border:1px solid var(--line);background:#fff;border-radius:var(--rc);padding:22px 24px;color:var(--body);font-size:15.5px;margin-top:26px}
 #rmca-quote .disc b{color:var(--navy);font-weight:700}
 
@@ -384,9 +411,31 @@ body{margin:0;background:#fff}
            Category on the Products tab and it shows up automatically. -->
       <div id="sections"></div>
 
+      <!-- Everything the shop sells that this tool does NOT price. Sits after
+           the last product section on purpose: by the time someone reaches it
+           they have seen what IS here, so it reads as "and there's more"
+           rather than as an apology for a thin catalogue. Static markup, not
+           sheet-driven - it is about what the database lacks, so it cannot be
+           driven by the database. -->
+      <div class="callout">
+        <div class="callout-ic" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.24 11.4 11.4 0 003.6.57 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.6a1 1 0 01-.25 1l-2.2 2.2z"
+                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <h4>Looking for speakers, subs or amps?</h4>
+          <p>Speakers, subwoofers, amplifiers and custom audio work aren't on here yet — give us a
+             call and we'll quote it for you. You can add them to this build too.</p>
+          <a href="tel:+19703310170">Call (970) 331-0170</a>
+        </div>
+      </div>
+
       <div class="disc">
         <b>This is an estimate, not a final invoice.</b> Pricing shown covers the product plus standard
-        installation labor and the extra parts your vehicle needs. Final cost can shift based on your
+        installation labor and the extra parts your vehicle needs. It does not include sales tax,
+        which is added on the final invoice. Final cost can shift based on your
         vehicle's condition, hidden factory options, and any custom work — and there's usually room to
         move on price. Send the quote over and we'll confirm everything with you directly.
       </div>
@@ -507,10 +556,18 @@ body{margin:0;background:#fff}
       <thead><tr><th>Item</th><th>What it is</th><th class="r">Price</th></tr></thead>
       <tbody id="pqRows"></tbody>
     </table>
-    <div class="pq-total"><span>Estimate</span><span id="pqTotal"></span></div>
+    <!-- Parts and labour are stated separately on purpose. Colorado taxes
+         goods but not separately stated installation labour, so this layout is
+         what keeps the tax line honest — and small. -->
+    <div class="pq-sums" id="pqSums">
+      <div class="pq-srow"><span>Parts and equipment</span><span id="pqParts"></span></div>
+      <div class="pq-srow"><span>Installation labour</span><span id="pqLabour"></span></div>
+    </div>
+    <div class="pq-total"><span>Estimate total</span><span id="pqTotal"></span></div>
     <div class="pq-foot">
       <p>This estimate includes the unit, professional installation and the vehicle-specific parts your car needs.</p>
-      <p>It does not include sales tax or the shop supplies fee, and does not include any adjustment we agree later.</p>
+      <p><b>Sales tax is not included above.</b> It is added on the final invoice. Installation labour is stated separately and, in Colorado, separately stated labour is generally not taxed.</p>
+      <p>It does not include the shop supplies fee, and does not include any adjustment we agree later.</p>
       <p>Fitment is based on the vehicle above. If anything about your car differs we will confirm before ordering.</p>
       <p><b>Ready to book? <span id="pqBook"></span> &nbsp;·&nbsp; Questions? Call (970) 331-0170.</b></p>
     </div>
@@ -638,6 +695,7 @@ var CFG = {
   BOOKING_URL  : 'https://rockymountaincaraudio.com/booking',
   BOOKING_TXT  : 'rockymountaincaraudio.com/booking',
 
+
   /* ----------------------------------------------------------------------
      ADDING A NEW CATEGORY (e.g. "Backup Camera")
      Just add it in the Category column on the Products tab. Nothing here
@@ -760,14 +818,19 @@ function gviz(sheetId, tab, headers, tq){
       return rows;
     })
     .catch(function(err){
-      // Serve the last good copy rather than showing a dead page.
+      // Serve the last good copy rather than showing a dead page. Mark it, so
+      // the in-memory cache below knows this was a fallback and not a fetch:
+      // otherwise one blip pins up-to-24h-old data for the whole session and
+      // the next call never even tries the network again.
       var old = stashGet(key);
-      if(old) return old;
+      if(old){ served.stale = true; return old; }
       throw err;
     });
 
+  var served = { stale:false };
   _cache[url] = p;
-  p.catch(function(){ delete _cache[url]; });   // don't cache hard failures
+  p.then(function(){ if(served.stale) delete _cache[url]; },
+         function(){ delete _cache[url]; });    // never cache a failure, hard or soft
   return p;
 }
 
@@ -1114,7 +1177,7 @@ function loadProducts(){
         // Belt and braces: HIDDEN_CATS is already excluded in the query, but
         // enforce it here too so the setting means the same thing no matter
         // where the rows came from.
-        return CFG.HIDDEN_CATS.indexOf(p.category) < 0;
+        return !inList(CFG.HIDDEN_CATS, p.category);
       });
       return S.products;
     });
@@ -1144,7 +1207,10 @@ function loadInfo(){
       S.info = out;
       return out;
     })
-    .catch(function(){ S.info = empty; return empty; });
+    /* Deliberately does NOT write S.info. Caching the empty result would pin
+       "no blurbs anywhere" for the rest of the session after one transient
+       429 - the same trap loadFitmap avoids. Fail soft, but not forever. */
+    .catch(function(){ return empty; });
 }
 
 /* ---- year parsing -------------------------------------------------------
@@ -1302,6 +1368,52 @@ function brandBlurb(b){ return (S.info && S.info.brand[String(b).toLowerCase()])
 
 function itemTotal(p){ return p.installed + p.addonCost; }
 
+/* -------------------------------------------------------------------------
+   PARTS / LABOUR SPLIT
+   The quote states hardware and installation labour separately rather than as
+   one lumped figure. Two reasons. It reads better - people want to know what
+   the box costs and what the bay time costs. And Colorado only exempts
+   installation labour from sales tax when it is SEPARATELY STATED, so quoting
+   this way keeps the eventual invoice on the right side of that rule.
+
+   Tax itself is deliberately NOT calculated here. It is a disclaimer, not a
+   line item: the rate depends on where the work is finally invoiced, Vail is
+   home rule and collects its own, and a wrong number on a public page is worse
+   than an honest "added at invoice". The Quote Builder tab in the master sheet
+   is where tax actually gets worked out, per customer.
+
+   partsOf() is defined as "the total, less the labour" rather than "MSRP +
+   add-ons". Algebraically the same when the sheet is sane, but it can never
+   disagree with itemTotal(): if someone ever types an MSRP higher than the
+   installed price, labour clamps to 0 and parts absorbs the whole line instead
+   of the two halves summing to more than the customer is being shown.
+   ------------------------------------------------------------------------- */
+function labourOf(p){
+  var l = p.installed - p.msrp;
+  return l > 0 ? l : 0;
+}
+function partsOf(p){ return itemTotal(p) - labourOf(p); }
+
+/* Every money figure the customer sees, in one place, so the sticky bar, the
+   emailed quote and the printed PDF can never drift apart. */
+function totals(){
+  var parts = 0, labour = 0, split = true;
+  selectedList().forEach(function(p){
+    /* The split is derived from MSRP, so it is only as good as that cell. A
+       blank or text MSRP arrives as 0 (the mirror is a QUERY(), and QUERY
+       nulls the minority type in a column), which would silently report the
+       WHOLE price as installation labour. The sum stays right either way, but
+       the attribution would be a lie - and it is the labour figure that the
+       separately-stated-labour tax rule leans on. So if any selected item
+       cannot be split, we show the total alone rather than a confident
+       breakdown that happens to be wrong. */
+    if(!(p.msrp > 0)) split = false;
+    parts  += partsOf(p);
+    labour += labourOf(p);
+  });
+  return { parts:parts, labour:labour, total:parts + labour, split:split };
+}
+
 /* Heading for a category. Uses CFG.LABELS if present, otherwise pluralises. */
 function sectionLabel(cat){
   if(CFG.LABELS && CFG.LABELS[cat]) return CFG.LABELS[cat];
@@ -1313,9 +1425,24 @@ function sectionLabel(cat){
   return s + 's';
 }
 
+/* Case-insensitive list membership. Categories are typed by hand into the
+   sheet, and "Head Units" or "head unit" instead of "Head Unit" used to mean
+   isFitmentFiltered() returned false - which skipped the dash-size test for
+   every unit in that category and tagged the section "Fits any vehicle". The
+   DIN gate failed OPEN on a typo. Same hazard for HIDDEN_CATS, where a row
+   categorised "wiring" became a customer-facing section. */
+function inList(list, v){
+  var t = String(v == null ? '' : v).trim().toLowerCase();
+  if(!t) return false;
+  for(var i = 0; i < (list || []).length; i++){
+    if(String(list[i]).trim().toLowerCase() === t) return true;
+  }
+  return false;
+}
+
 /* Does this category get filtered against the vehicle's dash opening? */
 function isFitmentFiltered(cat){
-  return (CFG.FITMENT_FILTERED || []).indexOf(cat) >= 0;
+  return inList(CFG.FITMENT_FILTERED, cat);
 }
 
 /* Page order: configured sections first, then anything else alphabetically.
@@ -1468,12 +1595,23 @@ function renderSection(cat, list){
     return out.join('');
   }
 
-  /* Nonstandard dash, but we do have a made-for-this-vehicle unit: say so
-     rather than hiding the caveat, then show the match underneath it. */
+  /* Nonstandard or unmapped dash, but we DO have a made-for-this-vehicle unit.
+     This used to print dinNotice() — "We don't have fitment data for this
+     vehicle yet", in red — immediately above the product that was a perfect
+     match for the car. Two contradictory claims stacked on each other, and the
+     bad news came first. The caveat is also moot here: a unit engineered for
+     this exact vehicle does not care what the universal dash-kit map says.
+     So when we have a match, lead with the match. */
   if(nonstd && items.length){
-    var nn = dinNotice();
-    out.push('<div class="' + nn.cls + '"><h4>' + nn.h + '</h4><p>' + nn.p +
-             ' The option below is built specifically for your vehicle, so it sidesteps that.</p></div>');
+    var one  = items.length === 1;
+    var veh  = esc(S.year + ' ' + S.make + ' ' + S.model);
+    out.push('<div class="notice good">' +
+      '<h4>Great news — ' + (one ? 'this one is' : 'these are') +
+      ' built specifically for your ' + veh + '</h4>' +
+      '<p>' + (one ? 'It’s' : 'They’re') + ' engineered for this exact vehicle rather than ' +
+      'adapted from a universal kit, so ' + (one ? 'it keeps' : 'they keep') + ' your factory look ' +
+      'and every dash part ' + (one ? 'it needs is' : 'they need are') + ' already included in the ' +
+      'price below. Nothing to trim, nothing to guess at.</p></div>');
   }
 
   if(!items.length){
@@ -1566,11 +1704,17 @@ function cardHTML(p){
 
   h.push('<div class="prices">');
   h.push('<div class="prow"><span>Product + installation</span><span>' + money(p.installed) + '</span></div>');
-  if(p.addonCnt > 0){
-    h.push('<div class="prow"><span>' + p.addonCnt + ' required part' + (p.addonCnt === 1 ? '' : 's') +
+  /* Keyed off the COST, not the count. A row with a cost but a blank count
+     used to hide this line while itemTotal() still charged for it, so the card
+     showed a total with unexplained money in it. */
+  if(p.addonCost > 0){
+    h.push('<div class="prow"><span>' +
+           (p.addonCnt > 0 ? p.addonCnt + ' required part' + (p.addonCnt === 1 ? '' : 's')
+                           : 'Required parts') +
            ' for your vehicle</span><span>' + money(p.addonCost) + '</span></div>');
   }
-  h.push('<div class="prow total"><span>Estimate</span><span>' + money(itemTotal(p)) + '</span></div>');
+  h.push('<div class="prow total"><span>Estimate <small>before tax</small></span><span>' +
+         money(itemTotal(p)) + '</span></div>');
   h.push('</div></div>');
   return h.join('');
 }
@@ -1608,9 +1752,9 @@ function grandTotal(){
 }
 
 function updateBar(){
-  var items = selectedList(), t = grandTotal();
+  var items = selectedList(), T = totals();
   $('barCount').textContent = items.length + ' item' + (items.length === 1 ? '' : 's') + ' selected';
-  $('barTotal').innerHTML = money(t) + '<small>estimated</small>';
+  $('barTotal').innerHTML = money(T.total) + '<small>estimated, before tax</small>';
   $('bar').classList.toggle('show', items.length > 0);
 }
 
@@ -1656,7 +1800,12 @@ function buildPrintable(items, vehicleStr, quoteCode){
   }).join('');
 
   $('pqRows').innerHTML = rows;
-  $('pqTotal').textContent = money(grandTotal());
+
+  var T = totals();
+  $('pqSums').hidden        = !T.split;
+  $('pqParts').textContent  = money(T.parts);
+  $('pqLabour').textContent = money(T.labour);
+  $('pqTotal').textContent  = money(T.total);
 }
 
 function openModal(){
@@ -1671,7 +1820,16 @@ function openModal(){
   });
   r.push('<div class="r"><span>Vehicle</span><b>' + esc(S.year + ' ' + S.make + ' ' + S.model) +
          (S.trim ? '<br><span style="color:var(--muted);font-weight:400">' + esc(S.trim) + '</span>' : '') + '</b></div>');
-  r.push('<div class="r tot"><span>Estimated total</span><b>' + money(grandTotal()) + '</b></div>');
+  /* Same breakdown as the PDF. Hardware and bay time stated separately, and
+     tax called out as excluded rather than guessed at - see totals(). */
+  var T = totals();
+  if(T.split){
+    r.push('<div class="r"><span>Parts and equipment</span><b>' + money(T.parts) + '</b></div>');
+    r.push('<div class="r"><span>Installation labour</span><b>' + money(T.labour) + '</b></div>');
+  }
+  r.push('<div class="r tot"><span>Estimated total</span><b>' + money(T.total) + '</b></div>');
+  r.push('<div class="r"><span style="color:var(--muted);font-size:13px">' +
+         'Sales tax is not included and is added on the final invoice.</span><b></b></div>');
   $('recap').innerHTML = r.join('');
 
   $('modalForm').hidden = false;
@@ -1741,12 +1899,13 @@ $('quoteForm').addEventListener('submit', function(e){
   var lines = items.map(function(p){
     return '• ' + p.category + ': ' + p.brand + ' ' + p.part +
            '\n    Product + install: ' + money(p.installed) +
-           (p.addonCnt ? '\n    Required add-on parts (' + p.addonCnt + '): ' + money(p.addonCost) : '') +
+           (p.addonCost ? '\n    Required add-on parts (' + (p.addonCnt || '?') + '): ' + money(p.addonCost) : '') +
            '\n    Item estimate: ' + money(itemTotal(p)) +
            '\n    Product ID: ' + p.id;
   }).join('\n\n');
 
   var vehicleStr = S.year + ' ' + S.make + ' ' + S.model + (S.trim ? ' (' + S.trim + ')' : '');
+  var T = totals();
 
   /* One-line paste code for the Quote Builder tab in the master sheet, e.g.
        RMCA-37013002018-31.6
@@ -1754,9 +1913,14 @@ $('quoteForm').addEventListener('submit', function(e){
      The number alone is enough: a Product ID lives at its number plus 3 on the
      Products tab, so INDEX(Products!A:A, n+3) recovers the whole ID including
      its prefix. No prefix letters here on purpose - shorter, nothing to mistype. */
+  /* 'x' rather than 0 for anything that isn't PREFIX-digits. Number(...)||0
+     used to turn a malformed ID into "0", which the Quote Builder resolves via
+     INDEX(Products!A:A, 0+3) - a real row, just the wrong product, with nothing
+     to show it was a fallback. An 'x' is visibly not a product number. */
   var quoteCode = 'RMCA-' + (S.code || '0') + '-' +
     items.map(function(p){
-      return String(Number(String(p.id).replace(/^[A-Za-z]+-/, '')) || 0);
+      var m = /^[A-Za-z]+-([0-9]+)$/.exec(String(p.id).trim());
+      return m ? String(Number(m[1])) : 'x';
     }).join('.');
 
   var message =
@@ -1774,8 +1938,12 @@ $('quoteForm').addEventListener('submit', function(e){
     'SELECTED ITEMS\n' +
     lines + '\n\n' +
     '----------------------------------------\n' +
-    'ESTIMATED TOTAL: ' + money(grandTotal()) + '\n' +
-    '(quoted before tax, shop supplies and any negotiated adjustment)\n' +
+    (T.split ? '  Parts and equipment:  ' + money(T.parts) + '\n' +
+               '  Installation labour:  ' + money(T.labour) + '\n'
+             : '  (parts/labour split unavailable - check MSRP on the rows above)\n') +
+    'ESTIMATED TOTAL: ' + money(T.total) + '\n' +
+    '(before sales tax; excludes shop supplies and any negotiated adjustment.\n' +
+    ' Labour is stated separately - work the tax out on the Quote Builder tab)\n' +
     '----------------------------------------\n\n' +
     'CUSTOMER NOTES\n' +
     '  ' + ($('qNotes').value.trim() || '(none)') + '\n\n' +
@@ -1789,7 +1957,7 @@ $('quoteForm').addEventListener('submit', function(e){
 
   var payload = {
     access_key : CFG.WEB3FORMS_KEY,
-    subject    : 'Quote Request — ' + vehicleStr + ' — ' + money(grandTotal()),
+    subject    : 'Quote Request — ' + vehicleStr + ' — ' + money(T.total),
     from_name  : 'RMCA Auto Quoting System',
     // individual fields so they're filterable in the email / any integration
     first_name : $('qFirst').value.trim(),
@@ -1802,7 +1970,9 @@ $('quoteForm').addEventListener('submit', function(e){
     din        : S.din || 'unknown',
     din_label  : S.dinLabel,
     items      : items.map(function(p){ return p.category + ': ' + p.brand + ' ' + p.part + ' (' + p.id + ') ' + money(itemTotal(p)); }).join(' | '),
-    estimated_total: money(grandTotal()),
+    subtotal_parts : money(T.parts),
+    subtotal_labour: money(T.labour),
+    estimated_total: money(T.total),
     quote_code : quoteCode,
     notes      : $('qNotes').value.trim(),
     botcheck   : false,
