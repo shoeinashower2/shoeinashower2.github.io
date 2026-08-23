@@ -33,7 +33,13 @@
 #rmca-quote{
   --navy:#05184b;--blue:#062d97;--blue-d:#041d6b;
   --red:#fd253c;--pill:#fbe3dd;
-  --page:#fff;--alt:#f7f8fb;--card:#fff;
+  /* --page is the widget's own ground. TRANSPARENT on purpose: this is an
+     embedded widget, so it inherits whatever the surrounding GoHighLevel
+     section is painted. Hard-coding #fff put a white slab inside a tinted
+     section and the seam showed. Cards keep their own --card white, so they
+     still lift off the page whatever colour sits behind them.
+     To force a colour instead, set --page to that hex. */
+  --page:transparent;--alt:#f7f8fb;--card:#fff;
   --line:#e4e7ec;--line2:#d0d5dd;
   --text:#101828;--body:#475467;--muted:#667085;
   --ok:#12b76a;--ok-bg:#d1fadf;--ok-line:#6ce9a6;--ok-dk:#05603a;
@@ -45,12 +51,15 @@
   -webkit-font-smoothing:antialiased;
   margin:0;padding:0;line-height:1.55;font-size:17px;
 }
-/* Standalone-page only. DELETE THIS LINE if pasting into a GoHighLevel element. */
-body{margin:0;background:#fff}
+/* Standalone-page only. DELETE THIS LINE if pasting into a GoHighLevel element.
+   Set to the same tint the site uses behind the widget, so what you see when you
+   open this file locally is what the customer sees embedded. */
+body{margin:0;background:#f7f8fb}
 #rmca-quote .wrap{max-width:1140px;margin:0 auto;padding:0 24px}
 
 /* ---------- hero ---------- */
-#rmca-quote .hero{padding:64px 0 44px;text-align:center;background:var(--page)}
+/* No background of its own - the hero sits on whatever the host section is. */
+#rmca-quote .hero{padding:64px 0 44px;text-align:center}
 #rmca-quote .eyebrow{
   display:inline-block;font-size:14px;font-weight:500;letter-spacing:1px;
   text-transform:uppercase;color:var(--red);
@@ -247,6 +256,7 @@ body{margin:0;background:#fff}
   /* hide the app, and anything the host page wrapped around it */
   #rmca-quote > *{display:none !important}
   #rmca-quote #rmca-print{display:block !important}
+  /* Paper has no host section to inherit from, so paint it white explicitly. */
   #rmca-quote{background:#fff;color:#000;font-size:12pt}
 
   #rmca-quote .pq-head{display:flex;justify-content:space-between;align-items:flex-start;
@@ -685,6 +695,33 @@ var CFG = {
   // deliberately not written here. Never point this page at it.
 
   WEB3FORMS_KEY: 'd2957365-f63a-4ade-82f3-cd07535e750e',
+
+  /* ----------------------------------------------------------------------
+     CRM WEBHOOK  (GoHighLevel / Lead Alchemist)
+
+     Paste the Inbound Webhook URL from the GHL workflow trigger between the
+     quotes and the page starts posting every quote into the CRM as well as
+     emailing it. Leave it EMPTY and nothing happens at all - the page behaves
+     exactly as it does today. That is the whole switch.
+
+     DESIGNED FOR A LIGHT HOST SECTION. --page is transparent so the widget
+     adopts whatever background surrounds it, but the hero headline and stepper
+     take their colour from --navy / --body / --muted, which assume a light
+     ground. If this ever sits on a dark or strongly coloured section, override
+     those three tokens too - the widget inherits the host's background but not
+     its foreground.
+
+     NEVER put a Private Integration Token in this file. A PIT is a static
+     OAuth2 token with account-wide scopes, and this page is public source -
+     anyone can read it. The Inbound Webhook trigger needs no token, which is
+     precisely why it is the right door to use from a browser.
+
+     The post is fire-and-forget and deliberately NOT chained to the email:
+     if the CRM is down or the URL is wrong, the customer still gets their
+     quote and Gavin still gets the email. A broken webhook must never cost
+     you the lead it was meant to capture.
+     ---------------------------------------------------------------------- */
+  CRM_WEBHOOK  : 'https://services.leadconnectorhq.com/hooks/YW4CXZDmGP1h0ADySZSi/webhook-trigger/106fc44c-8c63-46cd-80c7-7ce98a6760e7',
 
   SHOP_PHONE   : '+19703310170',
   SHOP_PHONE_TXT:'(970) 331-0170',
@@ -1159,7 +1196,7 @@ function loadProducts(){
       S.products = rows.map(function(r){
         return {
           id       : String(r[0] || '').trim(),
-          category : String(r[1] || '').trim(),
+          category : canonCat(r[1]),
           brand    : String(r[2] || 'Other').trim(),
           part     : String(r[3] || '').trim(),
           desc     : String(r[4] || '').trim(),
@@ -1431,11 +1468,37 @@ function sectionLabel(cat){
    every unit in that category and tagged the section "Fits any vehicle". The
    DIN gate failed OPEN on a typo. Same hazard for HIDDEN_CATS, where a row
    categorised "wiring" became a customer-facing section. */
-function inList(list, v){
+function normCat(v){
   var t = String(v == null ? '' : v).trim().toLowerCase();
+  /* Trailing "s" is stripped as well as case. sectionLabel() pluralises for
+     display, so "Head Unit" and "Head Units" are the same category to a human
+     typing into the sheet - and treating them as different made the DIN gate
+     skip an entire section and label it "Fits any vehicle". */
+  return t.replace(/s$/, '');
+}
+
+/* Collapse a hand-typed category onto the spelling CFG uses. Doing it once, at
+   load, means everything downstream - grouping, the DIN gate, HIDDEN_CATS,
+   section order, the emailed items line - sees ONE spelling. Normalising only
+   at the comparison sites was not enough: sectionOrder() then returned "Head
+   Unit" while the products were grouped under "Head Units", so the section
+   rendered empty and every product in it silently disappeared. */
+function canonCat(v){
+  var t = String(v == null ? '' : v).trim();
+  if(!t) return t;
+  var list = (CFG.SECTIONS || [])
+    .concat(CFG.FITMENT_FILTERED || [], CFG.HIDDEN_CATS || []);
+  for(var i = 0; i < list.length; i++){
+    if(normCat(list[i]) === normCat(t)) return String(list[i]);
+  }
+  return t;
+}
+
+function inList(list, v){
+  var t = normCat(v);
   if(!t) return false;
   for(var i = 0; i < (list || []).length; i++){
-    if(String(list[i]).trim().toLowerCase() === t) return true;
+    if(normCat(list[i]) === t) return true;
   }
   return false;
 }
@@ -1448,7 +1511,10 @@ function isFitmentFiltered(cat){
 /* Page order: configured sections first, then anything else alphabetically.
    Sorting the extras keeps section order stable when prices change. */
 function sectionOrder(cats){
-  var extra = cats.filter(function(c){ return CFG.SECTIONS.indexOf(c) < 0; })
+  /* inList() rather than indexOf: a category typed "Head Units" is the same
+     section as "Head Unit", and a case-sensitive check here used to render a
+     phantom empty copy of it above the real one. */
+  var extra = cats.filter(function(c){ return !inList(CFG.SECTIONS, c); })
                   .sort(function(a, b){ return a.localeCompare(b); });
   return CFG.SECTIONS.concat(extra);
 }
@@ -1884,6 +1950,9 @@ function validate(){
 /* Disabling the button isn't enough: pressing Enter in a text field submits
    the form regardless, so a customer could fire several quote emails. */
 var sending = false;
+/* Separate from the sending flag above: that one resets on a failed email so
+   the customer can retry. This one must NOT - see the CRM block below. */
+var crmSent = false;
 
 $('quoteForm').addEventListener('submit', function(e){
   e.preventDefault();
@@ -1955,11 +2024,10 @@ $('quoteForm').addEventListener('submit', function(e){
      sheet-sourced still goes through esc(). */
   buildPrintable(items, vehicleStr, quoteCode);
 
-  var payload = {
-    access_key : CFG.WEB3FORMS_KEY,
-    subject    : 'Quote Request — ' + vehicleStr + ' — ' + money(T.total),
-    from_name  : 'RMCA Auto Quoting System',
-    // individual fields so they're filterable in the email / any integration
+  /* One object holding the actual lead. Web3Forms and the CRM both get this;
+     only the transport-specific keys differ. Keeping it in one place means the
+     email and the CRM record can never describe different quotes. */
+  var lead = {
     first_name : $('qFirst').value.trim(),
     last_name  : $('qLast').value.trim(),
     email      : $('qEmail').value.trim(),
@@ -1970,14 +2038,53 @@ $('quoteForm').addEventListener('submit', function(e){
     din        : S.din || 'unknown',
     din_label  : S.dinLabel,
     items      : items.map(function(p){ return p.category + ': ' + p.brand + ' ' + p.part + ' (' + p.id + ') ' + money(itemTotal(p)); }).join(' | '),
-    subtotal_parts : money(T.parts),
-    subtotal_labour: money(T.labour),
+    /* Only sent when totals() says the split is trustworthy. It is derived
+       from MSRP, and a blank MSRP reports the whole price as labour - the
+       screen, the PDF and the email body all suppress it in that case, so the
+       CRM must too. Shipping it anyway was the one way the email and the CRM
+       record could describe different quotes. */
+    split_available: T.split ? 'yes' : 'no',
+    subtotal_parts : T.split ? money(T.parts)  : '',
+    subtotal_labour: T.split ? money(T.labour) : '',
     estimated_total: money(T.total),
     quote_code : quoteCode,
     notes      : $('qNotes').value.trim(),
+    /* Plain numbers alongside the formatted strings. GHL wants a number for an
+       opportunity value - "$1,739.00" lands there as zero. */
+    total_value  : Math.round(T.total * 100) / 100,
+    parts_value  : T.split ? Math.round(T.parts  * 100) / 100 : '',
+    labour_value : T.split ? Math.round(T.labour * 100) / 100 : ''
+  };
+
+  var payload = {
+    access_key : CFG.WEB3FORMS_KEY,
+    subject    : 'Quote Request — ' + vehicleStr + ' — ' + money(T.total),
+    from_name  : 'RMCA Auto Quoting System',
     botcheck   : false,
     message    : message
   };
+  for(var k in lead){ if(Object.prototype.hasOwnProperty.call(lead, k)) payload[k] = lead[k]; }
+
+  /* ---------- CRM ----------
+     Sent before the email and never awaited. Any failure is swallowed on
+     purpose: this is a copy of the lead, not the lead itself.
+
+     Guarded by crmSent because a failed EMAIL re-enables the button and the
+     customer clicks Send again - which used to fire this webhook a second and
+     third time. Three contacts for one lead, while the inbox still had none.
+     One quote, one CRM post, however many times the email is retried. */
+  if(CFG.CRM_WEBHOOK && !crmSent){
+    crmSent = true;
+    var crm = { source: 'Instant Quote', message: message };
+    for(var c in lead){ if(Object.prototype.hasOwnProperty.call(lead, c)) crm[c] = lead[c]; }
+    try{
+      fetch(CFG.CRM_WEBHOOK, {
+        method : 'POST',
+        headers: { 'Content-Type':'application/json' },
+        body   : JSON.stringify(crm)
+      })['catch'](function(){});
+    }catch(e){}
+  }
 
   fetch('https://api.web3forms.com/submit', {
     method : 'POST',
