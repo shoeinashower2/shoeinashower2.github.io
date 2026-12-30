@@ -1,0 +1,94 @@
+Make a 51-second vertical reel (1080x1920, 30 fps) animated entirely in code with
+Three.js. No stock footage or AI-generated video. Show me sample frames first, then
+render the full video as an MP4 with sound.
+
+STORY
+Seven B-52G bombers fly from Louisiana, launch 35 cruise missiles from about 100 miles
+south of Iraq's border, and strike 8 targets without crossing it (January 1991).
+
+LOOK
+- Realistic 3D with low, warm sun, deep blue sky, faint stars and a volumetric cloud
+  deck below the aircraft.
+- Filmic color, soft bloom on fire, light vignette and grain, slight handheld camera
+  movement. Hard cuts with a very brief flash.
+- Maps look like a paper aeronautical chart: tan land, muted blue water, Iraq outlined
+  in red-orange.
+
+MODELS (build all of them in code)
+- B-52G: dark grey, 49 m long, 56 m span, long swept wings that flex upward, slab-sided
+  fuselage, short tail fin, eight engines in four twin pods, wingtip-area fuel tanks,
+  panel lines, "U.S. AIR FORCE" on the nose section. Two clusters of three missiles
+  under each wing.
+- AGM-86C cruise missile: 6.3 m long, pale grey, dark wedge nose, orange band. Wings,
+  tail and engine inlet are folded while carried and open after release.
+- Power plant: turbine halls, four red-and-white chimneys, fuel tanks, a switchyard.
+- Telephone exchange: two office blocks, a red lattice mast with dishes.
+
+SHOTS
+1. 0:00-0:04  Bombers above the clouds. Camera starts front-side, sinks beneath the
+   lead aircraft and rolls to reveal the missiles.
+   Text: "These bombers struck Iraq without crossing its border"
+2. 0:04-0:10  Globe turns from Louisiana across the Atlantic and Mediterranean to Saudi
+   Arabia. A red line follows a plane icon. Counter runs from 0 to "14+ hours".
+   Text: "Seven B-52Gs. One secret mission."
+3. 0:10-0:16  Slow push toward the missiles under the wing. Callouts: "GPS guidance",
+   "20 ft 9 in long", "Jet engine, off until launch".
+   Text: "39 cruise missiles under the wings"
+4. 0:16-0:20  Missiles release one after another and fall away.
+   Text: "35 launch. 4 stay behind."
+5. 0:20-0:25  Camera follows one missile down while circling it. Captions match the
+   action exactly: "Drop." / "Wings open." / "Engine lights."
+6. 0:25-0:32  Tilted chart. 35 red trails fan out to 8 target markers while the bombers
+   turn back. Label Mosul, Basra and the launch point.
+   Text: "35 missiles, 8 targets"
+7. 0:32-0:36  Three missiles skim over desert hills. Camera moves from behind to the
+   side.
+   Text: "Low, and below radar"
+8. 0:36-0:41  High wide view of the power plant. Five hits, staggered about 0.7 seconds
+   apart, in different places. The lights flicker and go out.
+   Text: "Power plants near Mosul"
+9. 0:41-0:44  Low view of the exchange. Three hits, then the mast topples.
+   Text: "Telephone exchange in Basra"
+10. 0:44-0:47  Back to the chart. All eight markers are struck in quick sequence.
+   Text: "Eight targets, one wave"
+11. 0:47-0:51  A bomber flies away above the clouds toward the sun. Fade to black.
+   Text: "35 hours in the air / 14,000 miles flown nonstop / 1 year before the secret
+   came out"
+
+EXPLOSIONS
+Bright flash, then a rolling fireball that cools into dark smoke. Add a ground dust
+ring, sparks that arc and fall, a rising smoke column, light cast on nearby buildings
+and ground, and camera shake that fades quickly.
+
+TEXT
+Bold condensed sans-serif (Barlow Condensed), sentence case, white with a soft shadow,
+or dark ink on the chart. Large headline at upper left with one smaller line below. One
+idea per shot, readable with the sound off, and clear of the app's buttons. Text must
+not cover the main subject.
+
+SOUND
+Low drone and a steady pulse that builds until the strikes, jet rumble, metal clunks on
+release, engine start, whooshes on cuts, deep explosions matched to each hit.
+
+VOICEOVER (deep, calm male narrator: ElevenLabs "Brian", one take)
+These bombers struck Iraq, without ever crossing its border.
+January, nineteen ninety-one. Seven B-fifty-twos leave Louisiana in secret.
+Under their wings: thirty-nine cruise missiles, never before used in combat.
+Thirty-five launch. Four are faulty, and stay on board.
+It drops. The wings open. And the engine lights.
+They fan out toward eight targets, some, four hundred fifty miles away.
+Flying low, under radar, guided by GPS.
+Near Mosul, they hit power plants.
+In Basra, a telephone exchange.
+Eight targets. One wave.
+Thirty-five hours in the air. Secret for a year.
+
+Place each line on its shot and lower the music and effects underneath it. The word
+"hit" lands on the first explosion.
+
+RULES
+- No people and no gore.
+- State on screen that it is a simplified reconstruction, and that the unnamed targets
+  and flight paths are illustrative.
+- Before the full render, check frames from every shot for cropped subjects, text
+  overlaps, the camera going underground, and captions out of sync with the action.
