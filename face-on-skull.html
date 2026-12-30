@@ -15,7 +15,7 @@ output{font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
-<div class="v"><canvas id="c" role="img" aria-label="CT-style skull"></canvas><canvas id="f" role="img" aria-label="Stern man's face fitted over the skull"></canvas></div>
+<div class="v"><canvas id="c" role="img" aria-label="CT-style skull"></canvas><canvas id="f" role="img" aria-label="Grinning man with fangs, face fitted over the skull"></canvas></div>
 <div class="c"><div class="r"><span>Skull</span><output id="o" for="s"></output><span>Face</span></div>
 <input id="s" type="range" min="0" max="100" value="65" aria-label="Face opacity"></div>
 <script>
@@ -327,6 +327,7 @@ function tooth(path, x, y0, y1, w, back) {
     fibres([[x[0],y0],[x[1],(y0+y1)/2],[x[2],y1]], 10, w * .4, 255, .16);
   });
 }
+function drawTeeth() {
 const flip = p => p.map(q => [mx(q[0]), ...q.slice(1)]);
 for (const f of [false, true]) {
   const F = p => f ? flip(p) : p, X = x => f ? mx(x) : x;
@@ -344,6 +345,9 @@ for (const f of [false, true]) {
   }
 }
 tooth(spline([[649.5,783,1],[658,797],[666,813],[659,828],[649.5,841,1],[640,828],[633,813],[641,797]]), [649.5,649.5,649.5], 841, 783, 17);
+
+}
+drawTeeth();
 
 /* ---------- texture ---------- */
 ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -434,12 +438,16 @@ crest(zf, [[58,642,5,0],[78,650,5,-9],[88,672,5,-12],[80,690,5,-5]]); crest(zf, 
 blob(zf, 33, 690, 14, 8, -26, -.25);
 // cheeks, folds, jaw
 blob(zf, 262, 590, 62, 34, 30, .35); blob(zf, 160, 640, 50, 45, 12); blob(zf, 232, 745, 42, 82, -34, .2); blob(zf, 300, 830, 34, 74, 14);
-crest(zf, [[88,668,7,-4],[112,696,9,-13],[136,734,10,-14],[150,780,9,-6],[152,815,8,0]]);
-// mouth
-blob(zf, 0, 775, 118, 60, 26); crest(zf, [[9,704,6,3],[13,748,6,6]]); blob(zf, 0, 726, 6, 22, -5);
-crest(zf, [[0,772,9,9],[30,769,9,12],[80,778,8,8],[116,788,6,0]]); crest(zf, [[0,807,12,17],[45,806,12,15],[92,798,9,6],[112,794,7,0]]);
-crest(zf, [[0,788,3.6,-17],[26,785,3.6,-18],[70,788,3.6,-17],[112,792,4,-15],[130,798,6,-9]]);
-blob(zf, 136, 800, 12, 18, -9); blob(zf, 0, 852, 66, 13, -18); blob(zf, 0, 940, 74, 48, 30); blob(zf, 0, 962, 7, 30, -7); blob(zf, 150, 930, 50, 40, -8);
+crest(zf, [[84,660,7,-6],[118,676,9,-20],[160,708,11,-24],[192,756,11,-22],[200,808,11,-13],[190,850,10,0]]);
+blob(zf, 205, 645, 56, 38, 34, .35); blob(zf, 232, 770, 16, 44, 12, -.15);
+crest(zf, [[238,700,6,0],[256,756,7,-9],[252,820,7,-7],[236,862,7,0]]);
+// grinning mouth: muzzle, lips stretched over the teeth
+blob(zf, 0, 790, 150, 74, 26); crest(zf, [[9,704,6,3],[12,718,6,5]]); blob(zf, 0, 710, 6, 12, -4);
+crest(zf, [[0,732,8,13],[60,732,8,13],[120,734,7,10],[166,738,6,3]]); crest(zf, [[0,856,11,20],[60,849,11,18],[115,824,9,12],[156,776,7,4]]);
+blob(zf, 180, 744, 10, 14, -16); blob(zf, 0, 886, 70, 10, -15); blob(zf, 0, 950, 74, 42, 30); blob(zf, 0, 966, 7, 28, -7); blob(zf, 150, 935, 50, 40, -8);
+// cheeks push the lower lids up, crow's feet deepen
+crest(zf, [[92,552,6,0],[130,564,6,-8],[180,566,6,-8],[224,550,6,0]]);
+crest(zf, [[244,496,4,-4],[276,484,4,-5],[304,466,4,0]]); crest(zf, [[244,518,4,-4],[280,530,4,-5],[302,546,4,0]]);
 // neck
 crest(zn, [[270,900,26,30],[230,1000,26,34],[150,1090,24,34],[60,1160,20,28]]); blob(zn, 0, 1085, 32, 38, 34); blob(zn, 0, 1168, 26, 18, -34); crest(zn, [[70,1186,12,22],[200,1170,13,24],[340,1158,16,14]]);
 
@@ -453,10 +461,11 @@ both(() => {
   soft(E(190, 640, 80, 50), [200,112,92], .45, 30); soft(E(60, 665, 34, 28), [196,104,88], .45, 14);
   soft(E(165, 505, 85, 42), [168,108,98], .5, 16); soft(E(130, 552, 50, 12), [142,92,98], .4, 9);
   soft(spline([[300,640],[420,730],[500,735],[560,712],[648,712],[648,1070],[430,1010],[310,890]]), [138,118,112], .42, 24);
-  soft(spline([[520,745],[580,712],[648,716],[648,750],[580,762]]), [128,106,100], .3, 9);
+  soft(spline([[510,728],[580,706],[648,706],[648,716],[580,722]]), [128,106,100], .3, 9);
 });
 soft(E(0, 655, 40, 30), [200,106,90], .45, 14); soft(E(0, 1150, 220, 60), [196,120,98], .4, 40);
-const LIPU = sym([[516,794,1],[560,781],[600,767],[628,757],[648,763],[648,789],[622,785],[575,789]]), LIPD = sym([[520,794,1],[575,789],[622,786],[648,789],[648,831],[600,828],[556,812]]);
+const OPEN = sym([[648,747],[626,743],[590,742],[528,741],[474,735,1],[496,774],[534,812],[585,836],[648,844]]);
+const LIPU = sym([[648,722],[628,716],[590,721],[528,727],[466,731,1],[528,744],[590,745],[626,746],[648,750]]), LIPD = sym([[648,841],[585,833],[534,809],[498,773],[468,736,1],[484,790],[520,836],[584,866],[648,874]]);
 soft(LIPU, [158,82,78], .85, 3); soft(LIPD, [176,96,90], .85, 3.5);
 // freckles, blotches
 setT(); for (let i = 0; i < 2600; i++) { const x = 250 + rnd() * 800, y = 200 + rnd() * 900, r = .5 + rnd() * rnd() * 2.2; ctx.fillStyle = `rgba(${120 + rnd() * 50 | 0},70,52,${.05 + rnd() * .16})`; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
@@ -474,15 +483,15 @@ function light(z, isNeck) {
   const s1 = blur(z, 9), s2 = blur(z, 26), im = new ImageData(W, H), d = im.data, zs = blur(z, 1);
   const hx = Math.hypot(KEY[0], KEY[1]), lx = KEY[0] / hx, ly = KEY[1] / hx, lz = KEY[2] / hx;
   const sh = new Float32Array(N).fill(1);
-  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y*W+x; let o = 0; for (let s = 5; s < 230; s *= 1.24) { const X = x + lx*s | 0, Y = y + ly*s | 0; if (X < 0 || Y < 0) break; o = Math.max(o, (zc[Y*W+X] - z[i] - 3 - s*lz) / (s * .5)); if (o > 1) break; } sh[i] = 1 - clamp(o); }
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y*W+x; let o = 0; for (let s = 5; s < 230; s *= 1.24) { const X = x + lx*s | 0, Y = y + ly*s | 0; if (X < 0 || Y < 0) break; o = Math.max(o, (zc[Y*W+X] - z[i] - 3 - s*lz) / (s * .5)); if (o > 1) break; } sh[i] = 1 - clamp(o) * .86; }
   const shb = blur(sh, 7);
   for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
     const i = y*W+x, lipK = 0, pr = .26 * (isNeck ? .6 : 1);
     let nx = -(zs[i+1] - zs[i-1]) / 2 - (pore[i+1] - pore[i-1]) * pr - (mott[i+1]-mott[i-1]) * .3, ny = -(zs[i+W] - zs[i-W]) / 2 - (pore[i+W] - pore[i-W]) * pr - (mott[i+W]-mott[i-W]) * .3, l = Math.hypot(nx, ny, 1); nx /= l; ny /= l; const nz = 1 / l;
     const ao = clamp(1 + (s1[i] - z[i] > 0 ? -(s1[i] - z[i]) * .045 : 0) - Math.max(0, s2[i] - z[i]) * .011, .18, 1);
-    const k = nx*KEY[0] + ny*KEY[1] + nz*KEY[2], f = Math.max(0, nx*FILL[0] + ny*FILL[1] + nz*FILL[2]), r = Math.pow(clamp(nx*RIM[0] + ny*RIM[1] + nz*RIM[2]), 1.6), S0 = shb[i];
+    const k = nx*KEY[0] + ny*KEY[1] + nz*KEY[2], f = Math.max(0, nx*FILL[0] + ny*FILL[1] + nz*FILL[2]), r = Math.pow(clamp(nx*RIM[0] + ny*RIM[1] + nz*RIM[2]), 1.6) * (isNeck ? 1 : sstep(.72, 1, Math.abs(x - MID) / (wf[y] || 1))), S0 = shb[i];
     const nhh = clamp(nx*HALF[0] + ny*HALF[1] + nz*HALF[2]), oil = .55 + .45 * mott[i] + Math.max(0, pore[i]) * .5, spec = (Math.pow(nhh, 26) * .085 + Math.pow(nhh, 90) * .1) * S0 * ao * Math.max(0, oil);
-    const wrap = [.34, .14, .09], amb = [.058, .05, .048];
+    const wrap = [.34, .14, .09], amb = [.085, .052, .044];
     for (let c = 0; c < 3; c++) {
       const A = Math.pow(alb[i*4+c] / 255, 2.2) * (1 + mott[i] * [.12,.2,.2][c]);
       const s0 = (isNeck ? .16 : 1) * Math.pow(S0, [.9, 1, 1.05][c]), dif = Math.max(0, (k + wrap[c]) / (1 + wrap[c])) * s0 * [1.62,1.5,1.36][c];
@@ -513,7 +522,7 @@ both(() => {
 soft(FACE, [40,24,20], 1, 1.2); layer(FACE, light(zf, false));
 
 // eyes
-const EYE = [[547,524,1],[533,511],[513,496],[484,487],[452,488],[429,496],[414,505,1],[436,520],[462,530],[492,532],[522,528]];
+const EYE = [[547,524,1],[533,511],[513,496],[484,487],[452,488],[429,496],[414,505,1],[436,516],[462,523],[492,525],[522,524]];
 both(() => {
   const p = spline(EYE), lit = mir ? .8 : 1, ix = mir ? 481 : 484, iy = 503;
   soft(p, [70,36,32], .7, 3, 5);
@@ -526,22 +535,34 @@ both(() => {
     for (let i = 0; i < 190; i++) { const a = rnd() * 6.283, r0 = 10 + rnd() * 5, r1 = 15 + rnd() * 9, b = rnd() < .55; ctx.strokeStyle = b ? `rgba(206,226,230,${rnd() * .36})` : `rgba(18,34,48,${rnd() * .5})`; ctx.lineWidth = .4 + rnd() * .8; ctx.beginPath(); ctx.moveTo(ix + Math.cos(a) * r0, iy + Math.sin(a) * r0); ctx.lineTo(ix + Math.cos(a + .06) * r1, iy + Math.sin(a + .06) * r1); ctx.stroke(); }
     soft(E(MID - ix, iy, 10, 10), [5,6,8], 1, .8);
     ridge([[412,500,16],[450,487,20],[486,484,22],[516,494,18],[548,524,10]], [14,8,8], .9, 5, 'source-over');
-    ridge([[424,515,2],[460,530,3],[494,532,3],[530,526,2]], [230,180,170], .8, .8);
+    ridge([[424,512,2],[460,523,3],[494,525,3],[530,522,2]], [230,180,170], .8, .8);
     const hl = mir ? ix + 10 : ix - 10; soft(E(MID - hl, iy - 9, 4.6, 5.4), [250,252,255], .95, .8); soft(E(MID - (mir ? ix - 11 : ix + 11), iy + 11, 5, 3), [170,200,215], .35, 2);
   });
   soft(spline([[405,470],[450,452],[500,452],[552,490],[556,518],[520,484],[484,474],[440,480]]), [60,26,22], .42, 8);
   soft(spline([[430,540],[480,552],[540,540],[520,560],[470,566]]), [110,50,48], .22, 7);
   // lid edges, lashes
   ridge([[411,506,2],[430,495,3.5],[454,486,4.5],[485,484.5,4.5],[514,494,4],[534,511,3],[547,524,1.5]], [24,12,10], .92, 1, 'source-over');
-  ridge([[418,508,1],[440,523,2],[466,533,2.4],[496,535,2.2],[526,530,1.5]], [96,48,42], .6, 1.1, 'source-over');
-  const top = sample([[411,506],[430,495],[454,486],[485,484],[514,494],[534,511]], 9), bot = sample([[420,510],[440,524],[466,533],[496,535],[522,531]], 9);
+  ridge([[418,508,1],[440,519,2],[466,526,2.4],[496,528,2.2],[526,526,1.5]], [96,48,42], .6, 1.1, 'source-over');
+  const top = sample([[411,506],[430,495],[454,486],[485,484],[514,494],[534,511]], 9), bot = sample([[420,510],[440,520],[466,526],[496,528],[522,527]], 9);
   setT(); for (const [L, len, dir, a] of [[top, 10, -1, .7], [bot, 5, 1, .28]]) L.forEach((v, i) => { const k = i / L.length, n = len * (.6 + rnd() * .5) * (1.15 - k * .7), dx = -(1 - k * 1.7) * n * .75; ctx.strokeStyle = `rgba(20,11,9,${a})`; ctx.lineWidth = .8 + rnd() * .5; ctx.beginPath(); ctx.moveTo(v[0], v[1]); ctx.quadraticCurveTo(v[0] + dx * .4, v[1] + dir * n * .15, v[0] + dx, v[1] + dir * n * .62); ctx.stroke(); });
 });
 
 // nostrils and mouth line
 both(() => { soft(spline([[596,691],[606,681],[621,679],[634,688],[629,697],[611,699]]), [26,9,8], .92, 2.4); });
-ridge([[516,795,3],[545,791,4],[578,789,4],[622,785,4.5],[648,788.5,5],[674,785,4.5],[718,789,4],[751,791,4],[782,794,3]], [44,14,14], .85, 1.6, 'source-over');
-clip(LIPD, () => { setT(); for (let i = 0; i < 90; i++) { const x = 540 + rnd() * 216, y = 796 + rnd() * 8, n = 8 + rnd() * 16; ctx.strokeStyle = rnd() < .5 ? `rgba(90,34,34,${rnd() * .22})` : `rgba(255,205,195,${rnd() * .16})`; ctx.lineWidth = .6 + rnd() * 1.2; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + (x - MID) * .02, y + n / 2, x + (x - MID) * .06, y + n); ctx.stroke(); } });
+clip(OPEN, () => {
+  soft(OPEN, [30,8,9], 1, .8);
+  soft(sym([[648,730],[470,730],[500,744],[560,748],[648,754]]), [150,62,62], .9, 4); soft(sym([[648,834],[560,824],[500,796],[490,860],[648,862]]), [128,50,52], .9, 4);
+  drawTeeth();
+  // ivory tint, then depth: the row curves away and the lip shades it
+  ctx.save(); setT(); ctx.globalCompositeOperation = 'color-dodge'; ctx.fillStyle = 'rgb(66,60,58)'; ctx.fillRect(400, 700, 500, 200); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = 'rgb(255,238,218)'; ctx.fillRect(400, 700, 500, 200);
+  const q = ctx.createLinearGradient(478, 0, 818, 0); q.addColorStop(0, '#3a2020'); q.addColorStop(.2, '#c9b3a6'); q.addColorStop(.42, '#ffffff'); q.addColorStop(.62, '#e6d8d0'); q.addColorStop(.84, '#a08a80'); q.addColorStop(1, '#241212'); ctx.fillStyle = q; ctx.fillRect(400, 700, 500, 200); ctx.restore();
+  ridge([[478,738,8],[560,743,12],[648,747,16],[736,743,12],[818,738,8]], [28,8,8], .7, 4, 'source-over');
+  ridge([[500,780,6],[560,828,7],[648,846,8],[736,828,7],[796,780,6]], [40,10,12], .55, 3, 'source-over');
+  // wet glints
+  for (const [l, t, y] of upper.slice(2).map(q => [q[0], q[1], q[2]])) for (const m of [0, 1]) { const x = (l + t) / 2 - 3; soft(E(MID - (m ? mx(x) - 4 : x), y + 24, 1.7, 7), [255,252,244], m ? .5 : .85, 1.1); }
+});
+both(() => { soft(E(177, 736, 9, 7), [40,14,12], .6, 5); ridge([[466,733,2],[478,744,3],[497,774,2]], [40,12,12], .7, 1.5, 'source-over'); });
+clip(LIPD, () => { setT(); for (let i = 0; i < 110; i++) { const x = 545 + rnd() * 206, y = 846 - Math.pow(Math.abs(x - MID) / 100, 2) * 14, n = 8 + rnd() * 16; ctx.strokeStyle = rnd() < .5 ? `rgba(90,34,34,${rnd() * .22})` : `rgba(255,205,195,${rnd() * .16})`; ctx.lineWidth = .6 + rnd() * 1.2; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + (x - MID) * .02, y + n / 2, x + (x - MID) * .06, y + n); ctx.stroke(); } });
 
 /* ---------- hair ---------- */
 const lum = (x, y) => { const s = sstep(1000, 330, x + (y - 300) * .3); return .35 + .75 * s; };
@@ -573,8 +594,8 @@ for (let i = 0; i < 26000; i++) {
 }
 // stubble
 for (let i = 0; i < 42000; i++) {
-  const u = (rnd() * 2 - 1) * 338, au = Math.abs(u), y = 690 + rnd() * 360, line = au > 140 ? 774 - (au - 140) * .35 : 704 + au * .5;
-  const lip = Math.hypot(au / 138, (y - 795) / (40 + 6 * rnd())) < .93 + rnd() * .14; if (y < line - 40 + rnd() * 30 || lip || au > wf[y | 0] - 4 || (au < 14 && y < 750)) continue;
+  const u = (rnd() * 2 - 1) * 338, au = Math.abs(u), y = 690 + rnd() * 360, line = au > 140 ? 774 - (au - 140) * .35 : 704 + au * .42;
+  const px = (MID + u) * S, lip = [OPEN, LIPU, LIPD].some(p => ctx.isPointInPath(p, px, y * S)); if (y < line - 40 + rnd() * 30 || lip || au > wf[y | 0] - 4 || (au < 14 && y < 750)) continue;
   strand(MID + u, y, Math.PI / 2 - u / 338 * .5 + (rnd() - .5) * .8, 1.2 + rnd() * 2.6, .45 + rnd() * .5, 34 + rnd() * 40, (.1 + rnd() * .34) * sstep(line - 40, line + 60, y), 0);
 }
 
