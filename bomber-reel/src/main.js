@@ -17,7 +17,7 @@ export const EVENTS = {
   cuts: [0, 4, 10, 16, 20, 25, 32, 36, 41, 44, 47, 51],
   release: Array.from({ length: 11 }, (_, i) => 16.35 + i * .29),
   drop: 20.3, wings: 21.8, engine: 23.35,
-  plant: [36.9, 37.6, 38.3, 39.0, 39.7], exchange: [41.45, 41.95, 42.45], topple: 42.65,
+  plant: [37.1, 37.8, 38.5, 39.2, 39.9], exchange: [41.45, 41.95, 42.45], topple: 42.65,
   strikes: Array.from({ length: 8 }, (_, i) => 44.35 + i * .23),
 };
 const post = makePost(renderer);
