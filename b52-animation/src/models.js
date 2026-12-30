@@ -87,9 +87,6 @@ export function makeB52(){
     }
     const w=wing(24.6);const t=add(lathe([[-3.4,.001],[-3.1,.12],[-1.8,.36],[0,.44],[1.6,.36],[2.5,.16],[2.75,.001]]),pod);t.position.set(sd*24.6,w.y-1.15,w.z-.3);
     add(surface(u=>({o:V(sd*24.6,w.y-.95+u*.95,w.z+1-u*.7),c:2.6,t:.06}),2,V(1,0,0),true),pod);
-    // weapons pylon
-    const a=wing(5.9);add(new THREE.BoxGeometry(.5,1.0,9.4),pod).position.set(sd*5.9,a.y-1.05,a.z-1.2);
-    add(new THREE.BoxGeometry(.9,.22,8.8),pod).position.set(sd*5.9,a.y-1.6,a.z-1.2);
     // nose sensor blisters
     const b=add(new THREE.SphereGeometry(.34,24,16),pod);b.scale.set(1,.95,1.5);b.position.set(sd*.72,-1.55,Z(1.9));
     const k=add(new THREE.SphereGeometry(.3,20,14),pod);k.scale.set(.8,.7,2.6);k.position.set(sd*1.42,-.4,Z(4.8));
@@ -98,22 +95,3 @@ export function makeB52(){
   for(const[y,z,sx]of[[2.0,Z(8.6),.45],[1.97,Z(14),.4],[1.95,Z(21),.42]]){const b=add(new THREE.SphereGeometry(1,24,12),pod);b.scale.set(sx,.2,sx*1.3);b.position.set(0,y,z)}
   const nb=add(new THREE.SphereGeometry(1,20,12),pod);nb.scale.set(.2,.24,.75);nb.position.set(0,.18,Z(1.75));
   return G}
-
-// Where each of the 12 external missiles hangs: two clusters of three per wing
-export const SLOTS=[];for(const row of[0,1])for(const[ox,oy]of[[0,-2.18],[.62,-1.55],[-.62,-1.55]])for(const sd of[1,-1])SLOTS.push({x:sd*5.9+ox,y:1.29+oy,z:(row?0:0)+3.75-1.2+(row?-2.2:2.35)});
-
-export function makeMissile(){
-  const G=new THREE.Group(),m=new THREE.MeshStandardMaterial({color:'#b4b9b8',roughness:.45,metalness:.25}),d=new THREE.MeshStandardMaterial({color:'#4a5054',roughness:.5,metalness:.4}),k=new THREE.MeshStandardMaterial({color:'#0b0c0d',roughness:.9});
-  const add=(g,t,p=G)=>{const o=new THREE.Mesh(g,t);o.castShadow=o.receiveShadow=true;p.add(o);return o};
-  const L=6.3,w=curve([[0,0],[.1,.07],[.5,.19],[1.2,.29],[1.9,.31],[5,.31],[6.3,.2]]),a=curve([[0,-.12],[.1,-.05],[.6,.13],[1.3,.27],[2,.31],[5,.31],[6.3,.22]]),b=curve([[0,-.12],[.1,-.19],[.6,-.27],[1.3,-.31],[5,-.31],[6.3,-.2]]);
-  const rings=[];for(let i=0;i<=50;i++){const s=L*(i/50)**1.25,r=[];for(let j=0;j<=40;j++){const th=(j/40-.5)*2*Math.PI,S=Math.sin(th),C=Math.cos(th),e=.82;r.push(V(w(s)*Math.sign(S)*Math.abs(S)**e,(a(s)+b(s))/2+(a(s)-b(s))/2*Math.sign(C)*Math.abs(C)**e,3.15-s))}rings.push(r)}
-  add(loft(rings,null,true),m);
-  const e=add(new THREE.CircleGeometry(.2,24),k);e.position.set(0,.01,-3.17);e.rotation.y=Math.PI;
-  for(const z of[1.55,-.9]){const r=add(new THREE.TorusGeometry(.305,.012,6,40),d);r.position.z=z}
-  const wings=[];for(const s of[1,-1]){const p=new THREE.Group();p.position.set(s*.12,-.29,.35);G.add(p);add(new THREE.BoxGeometry(1.75,.035,.52),d,p).position.set(s*.9,0,0);wings.push([p,s])}
-  const fins=[];for(const[x,y,rz]of[[.22,0,-.35],[-.22,0,Math.PI+.35],[0,.2,Math.PI/2]]){const p=new THREE.Group();p.position.set(x,y,-2.7);p.rotation.z=rz;G.add(p);add(new THREE.BoxGeometry(.78,.03,.42),d,p).position.x=.42;fins.push(p)}
-  const inlet=new THREE.Group();inlet.position.set(0,.27,-1.6);G.add(inlet);add(new THREE.BoxGeometry(.3,.2,.7),d,inlet).position.y=.1;add(new THREE.PlaneGeometry(.24,.14),k,inlet).position.set(0,.11,.352);
-  const glow=add(new THREE.CircleGeometry(.17,24),new THREE.MeshBasicMaterial({color:new THREE.Color(9,3.4,.9),fog:false}));glow.castShadow=false;glow.position.set(0,.01,-3.19);glow.rotation.y=Math.PI;
-  // deploy 0 = folded for carriage, 1 = cruise
-  G.userData.set=(dep,burn)=>{for(const[p,s]of wings)p.rotation.y=s*lerp(1.5,.42,ss(0,1,dep));fins.forEach(f=>f.scale.x=lerp(.12,1,ss(0,.6,dep)));inlet.scale.y=lerp(.05,1,ss(.3,.9,dep));glow.visible=burn>.02;glow.material.color.setRGB(9*burn,3.4*burn,.9*burn)};
-  G.userData.set(0,0);return G}
