@@ -6,9 +6,9 @@ import {ShaderPass} from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import {OutputPass} from 'three/examples/jsm/postprocessing/OutputPass.js';
 import {makeB52} from './models.js';
 import {Puffs} from './puffs.js';
-import {ss,lerp,V,rng,GLSL_NOISE} from './util.js';
+import {curve,ss,lerp,V,rng,GLSL_NOISE} from './util.js';
 
-export const DURATION=36;
+export const DURATION=46;
 const SPEED=220,ALT=6500;
 const U={sun:{value:V(0,1,0)},dusk:{value:0},off:{value:new THREE.Vector2()},cloud:{value:0},yaw:{value:0}};
 // Sky and ground haze share this function, so the horizon has no seam.
@@ -97,18 +97,23 @@ function contrails(t,turn,strength){const r0=rng(77),phase=[];for(let i=0;i<8;i+
 
 const at=(p,l,fov)=>{cam.position.copy(p);cam.lookAt(l);cam.fov=fov;cam.updateProjectionMatrix()};
 const mv=(a,b,k)=>a.clone().lerp(b,k);
-export function setTime(t){t=Math.min(Math.max(t,0),DURATION);
-  const dusk=t>=25;U.sun.value.copy(dusk?SUN_EVE:SUN_DAY);if(t>=16&&!dusk)U.sun.value.set(.5,.75,.35).normalize().applyAxisAngle(V(0,1,0),-.026*(t-16));U.dusk.value=+dusk;scene.environment=ENV[+dusk];scene.environmentIntensity=dusk?1.9:.5;
+// Bomb bay shot, 16-26 s: camera keys as [time, x,y,z, look x,y,z, fov]
+const KEYS=[[16,-14,-6.5,21,0,-1,3,36],[18.6,-7.5,-7.6,12.5,0,-1.3,.8,38],[21,-1.4,-5.0,7.2,0,-.6,.4,46],[23.4,.7,-4.3,4.6,0,-.3,-1.4,52],[26,5,-9,14,0,-1.2,0,40]];
+const PATH=[1,2,3,4,5,6,7].map(i=>curve(KEYS.map(k=>[k[0],k[i]])));
+export function setTime(t){t=Math.min(Math.max(t,0),DURATION);const T=t,inBay=t>=16&&t<26;if(t>=26)t-=10;
+  const dusk=!inBay&&t>=25;U.sun.value.copy(dusk?SUN_EVE:SUN_DAY);if(t>=16&&!dusk)U.sun.value.set(.5,.75,.35).normalize().applyAxisAngle(V(0,1,0),-.026*(t-16));U.dusk.value=+dusk;scene.environment=ENV[+dusk];scene.environmentIntensity=dusk?1.9:.5;
   key.color.set(dusk?'#ff9a55':'#fff1dd');key.intensity=dusk?4.2:4;key.position.copy(U.sun.value).multiplyScalar(130);
   hemi.color.set(dusk?'#50608c':'#d3d8de');hemi.groundColor.set(dusk?'#4a3038':'#a07a5c');hemi.intensity=dusk?1.3:.7;
   sunCol.set(dusk?'#ff9a5a':'#fff3e2').multiplyScalar(dusk?2:1.5);amb.set(dusk?'#6a6484':'#b8c8e0').multiplyScalar(dusk?1.5:1.1);
   scene.fog.color.set(dusk?'#a06048':'#a9b2c2');puffs.mat.uniforms.fogC.value=scene.fog.color;
   renderer.toneMappingExposure=dusk?.85:.68;bloom.strength=dusk?.32:.12;
-  const w=.026,psi=t>=16&&!dusk?w*(t-16):0;U.yaw.value=psi;
-  U.off.value.set(psi?SPEED/w*(1-Math.cos(psi)):0,psi?9000+SPEED/w*Math.sin(psi):SPEED*t+(dusk?31000:t>=16?9000:0));U.cloud.value=dusk?1:0;decks.forEach(d=>d.visible=dusk);
+  if(inBay)t=15.99;const w=.026,psi=t>=16&&!dusk?w*(t-16):0;U.yaw.value=psi;
+  U.off.value.set(psi?SPEED/w*(1-Math.cos(psi)):0,psi?9000+SPEED/w*Math.sin(psi):SPEED*(inBay?T:t)+(dusk?31000:t>=16?9000:0));U.cloud.value=dusk?1:0;decks.forEach(d=>d.visible=dusk);
   // slow air movement
   let roll=.012*Math.sin(t*.7),pitch=.006*Math.sin(t*.5+1),bob=.35*Math.sin(t*.6),turn=0,trail=0;
-  if(t<9){const k=ss(0,9,t),a=lerp(-.02,.62,k);at(V(Math.sin(a)*68,lerp(44,28,k),Math.cos(a)*68+2),V(0,-1,-1),lerp(39,37,k))}
+  plane.userData.bay(inBay?ss(17,19.2,T)*(1-ss(23.9,25.7,T)):0,inBay?1:0);
+  if(inBay){hemi.intensity=1.5;scene.environmentIntensity=.8;roll=.012*Math.sin(T*.7);pitch=.006*Math.sin(T*.5+1);bob=.1*Math.sin(T*.6);const q=PATH.map(f=>f(T));at(V(q[0],q[1],q[2]),V(q[3],q[4],q[5]),q[6])}
+  else if(t<9){const k=ss(0,9,t),a=lerp(-.02,.62,k);at(V(Math.sin(a)*68,lerp(44,28,k),Math.cos(a)*68+2),V(0,-1,-1),lerp(39,37,k))}
   else if(t<16){const k=(t-9)/7;at(mv(V(-37,8,32),V(-42,5,8),ss(-.15,1.15,k)),mv(V(-12,.2,5),V(-13,.8,-4),k),32)}
   else if(t<25){const k=(t-16)/9,b=ss(.05,.6,k);roll-=.50*b;turn=.026;trail=1;at(mv(V(80,38,58),V(44,50,88),ss(0,1,k)),V(6,-3,lerp(-14,-24,k)),40)}
   else{const k=(t-25)/11,e=ss(0,1,k);at(mv(V(-26,13,-60),V(-90,24,-240),e*e*.8+k*.2),mv(V(6,3,0),V(22,14,0),e),lerp(38,32,e))}

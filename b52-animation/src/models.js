@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {makeBay,cutBelly} from './bay.js';
 import {curve,lerp,clamp,rng,V,ss} from './util.js';
 
 // Skin between rings of points; closed rings get shared normals along the seam.
@@ -61,6 +62,7 @@ export function makeB52(){
   const skin=new THREE.MeshStandardMaterial({map:wt,roughness:.52,metalness:.35});
   const body=new THREE.MeshStandardMaterial({map:fm,roughnessMap:fr,roughness:1,metalness:.3});
   const pod=new THREE.MeshStandardMaterial({color:'#6a7276',roughness:.42,metalness:.5}),dark=new THREE.MeshStandardMaterial({color:'#050607',roughness:.9}),lip=new THREE.MeshStandardMaterial({color:'#8d9599',roughness:.3,metalness:.8});
+  cutBelly(body);const bay=makeBay(new THREE.MeshStandardMaterial({color:'#6e777b',roughness:.55,metalness:.3}));G.add(bay);G.userData.bay=bay.userData.set;
   const add=(g,m)=>{const o=new THREE.Mesh(g,m);o.castShadow=o.receiveShadow=true;G.add(o);return o};
   // z = 20 at the nose, running back
   const Z=s=>20-s;
