@@ -21,12 +21,12 @@ export function makeMissile() {
   mesh(new THREE.PlaneGeometry(.24, .14), m.dark, [0, .1, .456], inlet, false);
   mesh(new THREE.CircleGeometry(.14, 20), m.dark, [0, .05, -3.155], group, false).rotation.y = Math.PI;
   // exhaust
-  const glow = canvasTex(128, 128, g => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, '#fff'); r.addColorStop(.25, 'rgba(255,190,90,.8)'); r.addColorStop(1, 'rgba(255,90,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); });
+  const glow = canvasTex(128, 128, g => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, '#fff'); r.addColorStop(.25, 'rgba(255,215,140,.85)'); r.addColorStop(1, 'rgba(255,150,40,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); });
   const flame = new THREE.Group(); flame.position.set(0, .05, -3.2); group.add(flame);
   const am = new THREE.MeshBasicMaterial({ map: glow, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, side: THREE.DoubleSide });
-  const cm = new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, .85, .08), transparent: true, depthWrite: false, opacity: .92 });
+  const cm = new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, .85, .08), transparent: true, depthWrite: true, opacity: .92 });
   const cone = mesh(new THREE.ConeGeometry(.17, 2.1, 16, 1, true), cm, [0, 0, -1.05], flame, false); cone.rotation.x = -Math.PI / 2;
-  const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: new THREE.Color(4, 2.4, 1.2), blending: THREE.AdditiveBlending, depthWrite: false })); spr.position.z = -.1; flame.add(spr);
+  const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: new THREE.Color(3.6, 1.25, .18), transparent: true, depthWrite: true, alphaTest: .35 })); spr.position.z = -.1; flame.add(spr);
   function set(deploy = 0, engine = 0, t = 0) {
     const w = ss(0, .65, deploy), tl = ss(.25, .85, deploy), il = ss(.5, 1, deploy);
     for (const { p, s } of wings) { const sweep = lerp(Math.PI / 2 - .015, 25 * Math.PI / 180, w); p.rotation.y = s > 0 ? sweep : Math.PI - sweep; }
