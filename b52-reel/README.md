@@ -20,3 +20,5 @@ explosions and sound are procedural. Country borders come from Natural Earth (`w
 ## Simplified
 Daylight, exact route, launch spacing, site layouts, missiles per target and the six unnamed target positions.
 The 450-mile figure is measured from an approximate launch point.
+
+Voiceover: `voiceover-brian.mp3` (ElevenLabs, Brian), placed on the shots by `voice_mix.py`. Script in `VOICEOVER.txt`.
