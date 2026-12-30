@@ -1,12 +1,14 @@
 import * as THREE from 'three';
 import {curve,lerp,clamp,rng,V,ss} from './util.js';
-import {mergeVertices} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 // Skin between rings of points; closed rings get shared normals along the seam.
 function loft(rings,uv,flip=false){
   const m=rings.length,n=rings[0].length,pos=[],uvs=[],idx=[];
   rings.forEach((r,i)=>r.forEach((p,j)=>{pos.push(p.x,p.y,p.z);const q=uv?uv(p,i/(m-1),j/(n-1)):[i/(m-1),j/(n-1)];uvs.push(q[0],q[1])}));
   for(let i=0;i<m-1;i++)for(let j=0;j<n-1;j++){const a=i*n+j,b=a+1,c=a+n,d=c+1;flip?idx.push(a,b,c,b,d,c):idx.push(a,c,b,b,c,d)}
+  // Signed volume tells which way the skin faces; turn inside-out shells around.
+  let vol=0;const A=V(0,0,0),B=V(0,0,0),C=V(0,0,0);for(let k=0;k<idx.length;k+=3){A.fromArray(pos,idx[k]*3);B.fromArray(pos,idx[k+1]*3);C.fromArray(pos,idx[k+2]*3);vol+=A.dot(B.cross(C))}
+  if(vol<0)for(let k=0;k<idx.length;k+=3)[idx[k+1],idx[k+2]]=[idx[k+2],idx[k+1]];
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));g.setIndex(idx);g.computeVertexNormals();
   const N=g.attributes.normal;for(let i=0;i<m;i++){const a=i*n,b=a+n-1;const v=V(N.getX(a)+N.getX(b),N.getY(a)+N.getY(b),N.getZ(a)+N.getZ(b)).normalize();N.setXYZ(a,v.x,v.y,v.z);N.setXYZ(b,v.x,v.y,v.z)}
   return g}

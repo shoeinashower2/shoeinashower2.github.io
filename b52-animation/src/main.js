@@ -99,7 +99,7 @@ const at=(p,l,fov)=>{cam.position.copy(p);cam.lookAt(l);cam.fov=fov;cam.updatePr
 const mv=(a,b,k)=>a.clone().lerp(b,k);
 export function setTime(t){t=Math.min(Math.max(t,0),DURATION);
   const dusk=t>=25;U.sun.value.copy(dusk?SUN_EVE:SUN_DAY);if(t>=16&&!dusk)U.sun.value.set(.5,.75,.35).normalize().applyAxisAngle(V(0,1,0),-.026*(t-16));U.dusk.value=+dusk;scene.environment=ENV[+dusk];scene.environmentIntensity=dusk?1.9:.5;
-  key.color.set(dusk?'#ff9a55':'#fff1dd');key.intensity=dusk?4.2:4.6;key.position.copy(U.sun.value).multiplyScalar(130);
+  key.color.set(dusk?'#ff9a55':'#fff1dd');key.intensity=dusk?4.2:4;key.position.copy(U.sun.value).multiplyScalar(130);
   hemi.color.set(dusk?'#50608c':'#d3d8de');hemi.groundColor.set(dusk?'#4a3038':'#a07a5c');hemi.intensity=dusk?1.3:.7;
   sunCol.set(dusk?'#ff9a5a':'#fff3e2').multiplyScalar(dusk?2:1.5);amb.set(dusk?'#6a6484':'#b8c8e0').multiplyScalar(dusk?1.5:1.1);
   scene.fog.color.set(dusk?'#a06048':'#a9b2c2');puffs.mat.uniforms.fogC.value=scene.fog.color;
