@@ -71,7 +71,7 @@ const decks=[];for(let i=0;i<30;i++){const m=new THREE.Mesh(new THREE.PlaneGeome
   m.rotation.x=-Math.PI/2;m.position.y=-2300+i*20;m.renderOrder=1+i*.01;scene.add(m);decks.push(m)}
 
 const plane=makeB52(),rig=new THREE.Group();rig.rotation.order='YXZ';rig.add(plane);scene.add(rig);
-const key=new THREE.DirectionalLight('#fff',3);key.castShadow=true;key.shadow.mapSize.set(4096,4096);Object.assign(key.shadow.camera,{left:-36,right:36,top:36,bottom:-36,near:10,far:260});key.shadow.bias=-.0004;key.shadow.normalBias=.06;scene.add(key,key.target);
+const key=new THREE.DirectionalLight('#fff',3);key.castShadow=true;key.shadow.mapSize.set(4096,4096);Object.assign(key.shadow.camera,{left:-36,right:36,top:36,bottom:-36,near:10,far:260});key.shadow.bias=-.0004;key.shadow.normalBias=.12;scene.add(key,key.target);
 const hemi=new THREE.HemisphereLight('#b9cbe6','#8a6a50',.6);scene.add(hemi);
 
 const sunCol=new THREE.Color(),amb=new THREE.Color(),puffs=new Puffs(scene,U.sun.value,scene.fog,sunCol,amb);
@@ -98,9 +98,9 @@ function contrails(t,turn,strength){const r0=rng(77),phase=[];for(let i=0;i<8;i+
 const at=(p,l,fov)=>{cam.position.copy(p);cam.lookAt(l);cam.fov=fov;cam.updateProjectionMatrix()};
 const mv=(a,b,k)=>a.clone().lerp(b,k);
 export function setTime(t){t=Math.min(Math.max(t,0),DURATION);
-  const dusk=t>=25;U.sun.value.copy(dusk?SUN_EVE:SUN_DAY);if(t>=16&&!dusk)U.sun.value.applyAxisAngle(V(0,1,0),-.026*(t-16));U.dusk.value=+dusk;scene.environment=ENV[+dusk];scene.environmentIntensity=dusk?1.9:.85;
-  key.color.set(dusk?'#ff9a55':'#fff1dd');key.intensity=dusk?4.2:3.6;key.position.copy(U.sun.value).multiplyScalar(130);
-  hemi.color.set(dusk?'#50608c':'#b9cbe6');hemi.groundColor.set(dusk?'#4a3038':'#a07a5c');hemi.intensity=dusk?1.3:.7;
+  const dusk=t>=25;U.sun.value.copy(dusk?SUN_EVE:SUN_DAY);if(t>=16&&!dusk)U.sun.value.set(.5,.75,.35).normalize().applyAxisAngle(V(0,1,0),-.026*(t-16));U.dusk.value=+dusk;scene.environment=ENV[+dusk];scene.environmentIntensity=dusk?1.9:.5;
+  key.color.set(dusk?'#ff9a55':'#fff1dd');key.intensity=dusk?4.2:4.6;key.position.copy(U.sun.value).multiplyScalar(130);
+  hemi.color.set(dusk?'#50608c':'#d3d8de');hemi.groundColor.set(dusk?'#4a3038':'#a07a5c');hemi.intensity=dusk?1.3:.7;
   sunCol.set(dusk?'#ff9a5a':'#fff3e2').multiplyScalar(dusk?2:1.5);amb.set(dusk?'#6a6484':'#b8c8e0').multiplyScalar(dusk?1.5:1.1);
   scene.fog.color.set(dusk?'#a06048':'#a9b2c2');puffs.mat.uniforms.fogC.value=scene.fog.color;
   renderer.toneMappingExposure=dusk?.85:.68;bloom.strength=dusk?.32:.12;
