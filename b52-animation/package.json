@@ -5,7 +5,7 @@
   "scripts": {
     "build": "esbuild src/main.js --bundle --format=iife --outfile=dist/main.js",
     "stills": "npm run build && node render.mjs stills",
-    "video": "npm run build && node render.mjs video"
+    "video": "npm run build && sh video.sh"
   },
   "dependencies": { "three": "^0.170.0", "@fontsource/barlow-condensed": "^5.0.0" },
   "devDependencies": { "esbuild": "^0.24.0" }
